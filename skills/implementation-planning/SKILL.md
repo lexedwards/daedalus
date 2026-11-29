@@ -26,7 +26,11 @@ Break a plan into independently actionable tasks: working vertical slices for im
 2. **Explore the codebase (optional)**
     - If not already in context, explore the codebase to understand the current state of the code
 
-3. **Draft vertical slices**
+3. **Walk through the operation**
+    - Walk through the finished work as someone would perform it: who acts, what they hand off and to whom, which existing process or integration each step uses, and what happens when a step fails or must be rolled back.
+    - Keep it to visibility into the operation; leave detailed design to the tasks.
+
+4. **Draft vertical slices**
     - Read [automate-mechanics](../principle-automate-mechanics/SKILL.md). Include useful saved automation and its checks in the slice that needs it, and plan those scripts without implementing them; read and apply [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md).
     - Read [sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md) for dependency order and slice shape, and [smallest-complete-change](../principle-smallest-complete-change/SKILL.md) for task and review boundaries.
     - Keep accepted correctness and safety constraints in the first slice that exposes the behavior; narrow the feature's scope rather than shipping known-invalid output and deferring its correction.
@@ -35,7 +39,9 @@ Break a plan into independently actionable tasks: working vertical slices for im
     - For each implementation slice, name its proposed PR boundary, dependency base, and verification recipe using the project's real checks. Identify any smaller passing commit increments within it.
     - For investigations, name the evidence destination and acceptance gate.
 
-4. **Confirm with the user**:
+5. **Confirm with the user**:
+    - Check the drafted tasks together against the walkthrough for a second process, a duplicated integration, or a handoff with no owner. Revise the slices before presenting them.
+    - Present the walkthrough once for the whole plan, not per task.
     - Present the proposed breakdown, for each task include:
         - Selected tracker or local destination, and any suitable milestone
         - Short descriptive title
@@ -45,9 +51,10 @@ Break a plan into independently actionable tasks: working vertical slices for im
     - Confirm with the user:
         - Are the tasks set to the right granularity (too coarse / too fine). Highlight what could potentially be split / merged
         - Are the dependency links correct
+        - Does the walkthrough match how the work will operate
     - Iterate until user approves
 
-5. **Create the tasks**
+6. **Create the tasks**
     - Before writing maintained task files, load [technical-writing](../technical-writing/SKILL.md) and [code-crafting](../code-crafting/SKILL.md). Write only the approved task artifacts and stop before implementation; read and apply [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md).
     - Create the tasks in dependency order (blockers first) so that they can be referenced correctly in the related tasks
     - Create tasks in the destination selected in step 1. Confirm publication authorization and check for existing tasks before creating new ones.
