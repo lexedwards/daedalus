@@ -13,6 +13,7 @@ Read [automate-mechanics](../principle-automate-mechanics/SKILL.md) when discuss
 
 1. **Resolve material decisions** until the outcome, constraints, and remaining uncertainty are understood.
     - Read and apply [keep-gates-traceable](../principle-keep-gates-traceable/SKILL.md) when identifying decisions or blockers, including the handoff to planning.
+    - Read and apply [keep-decisions-current](../principle-keep-decisions-current/SKILL.md) when a decision is resolved, changed, or left provisional.
     - If a llm wiki is available, query for relevant information
     - Before asking, read and apply [trace-before-changing](../principle-trace-before-changing/SKILL.md) to answer what the codebase can answer.
     - For each question, provide your recommended answer
