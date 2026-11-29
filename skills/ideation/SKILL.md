@@ -16,7 +16,7 @@ Read [automate-mechanics](../principle-automate-mechanics/SKILL.md) when discuss
     - If a llm wiki is available, query for relevant information
     - Before asking, read and apply [trace-before-changing](../principle-trace-before-changing/SKILL.md) to answer what the codebase can answer.
     - For each question, provide your recommended answer
-    - Ask the questions one at a time, waiting for feedback on each question before continuing.
+    - Ask the questions one at a time, waiting for feedback on each question before continuing. Start with the questions whose wrong answer would cause the most rework ([sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md)).
     - Apply [smallest-complete-change's build, adopt, or extend guidance](../principle-smallest-complete-change/SKILL.md#build-adopt-or-extend) when evaluating solution choices. Establish the user's material requirements and goals, assess alternatives with them, and hand the decision, evidence, and unresolved assumptions to planning.
     - When discussing module boundaries, interfaces, or configuration ownership, load [code-crafting](../code-crafting/SKILL.md) and use its design-review workflow alongside this interview. Stop at the review findings.
 
