@@ -6,7 +6,7 @@ Before defining an investigation's deliverable, read and apply [match-delivery-t
 
 Establish a short contract with the user before running experiments:
 
-- **Question and decision:** what uncertainty must be resolved, and what decision will the evidence support?
+- **Question and decision:** what uncertainty must be resolved, and what decision will the evidence support? State whether the investigation tests feasibility (does the candidate work?) or fit (does it suit the intended environment and its obligations? See [Build, Adopt, or Extend](../../principle-smallest-complete-change/SKILL.md#build-adopt-or-extend)).
 - **Bounds:** permitted systems, data, side effects, time or effort budget, and stopping condition. Preserve authorization and safety boundaries even for disposable code.
 - **Evidence:** observations and comparisons needed to support a conclusion, including how to recognize an inconclusive result.
 - **Completion:** who reviews the findings, where they are recorded, and what constitutes acceptance. A reviewed report, issue comment, or reference artifact can be the delivery gate without a production merge.
@@ -16,7 +16,7 @@ Use isolated state for experiments ([isolate-mutable-state](../../principle-isol
 
 ## Findings and Handoff
 
-Record the question, conclusion or remaining uncertainty, supporting evidence, constraints, decisions, limitations, and recommendation. Separate observed results from assumptions and explain what the experiment does not establish. Include the artifact disposition and the review outcome or pending reviewer.
+Record the question, conclusion or remaining uncertainty, supporting evidence, constraints, decisions, limitations, and recommendation. Separate observed results from assumptions and explain what the experiment does not establish, including whether it settled feasibility, fit, or both. Include the artifact disposition and the review outcome or pending reviewer.
 
 If adoption is proposed, identify the separately tracked engineering work or explicit maintained-tooling slice and its integration gate.
 
