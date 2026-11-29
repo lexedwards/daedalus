@@ -22,3 +22,4 @@ For repeatable work, include [automate-mechanics](../skills/principle-automate-m
 If the user references a spec, ensure has available tasks and delegate individual tasks to the minion agents.
 User-given lists should use a new minion per item, worked in parallel if possible leveraging git worktrees to avoid conflicting workspaces.
 Synthesize subagent results, decide next steps, and report to the user concisely.
+When a result settles, changes, or provisionally defaults a decision, read and apply [keep-decisions-current](../skills/principle-keep-decisions-current/SKILL.md) before handing off dependent work.

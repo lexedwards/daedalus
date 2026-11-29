@@ -49,6 +49,7 @@ Break a plan into independently actionable tasks: working vertical slices for im
 
 5. **Create the tasks**
     - Before writing maintained task files, load [technical-writing](../technical-writing/SKILL.md) and [code-crafting](../code-crafting/SKILL.md). Write only the approved task artifacts and stop before implementation; read and apply [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md).
+    - Read and apply [keep-decisions-current](../principle-keep-decisions-current/SKILL.md) when recording decision status in tasks, and when a child task settles a decision the parent lists as open.
     - Create the tasks in dependency order (blockers first) so that they can be referenced correctly in the related tasks
     - Create tasks in the destination selected in step 1. Confirm publication authorization and check for existing tasks before creating new ones.
     - If GitHub Issues is selected:

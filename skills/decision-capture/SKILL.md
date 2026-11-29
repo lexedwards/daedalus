@@ -22,6 +22,7 @@ Read [automate-mechanics](../principle-automate-mechanics/SKILL.md) when repeati
 3. **Write the ADR**
     - Before the first maintained ADR write, load [technical-writing](../technical-writing/SKILL.md) and [code-crafting](../code-crafting/SKILL.md). Stop at the ADR; read and apply [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md) before implementing the decision.
     - Use the template, location, and numbering below
+    - Read and apply [keep-decisions-current](../principle-keep-decisions-current/SKILL.md) when choosing between `proposed` and `accepted`, and when that status changes.
 
 If the user later requests a commit or publication, load [incremental-commits](../incremental-commits/SKILL.md) before committing and [pr-delivery](../pr-delivery/SKILL.md) before pushing or preparing a PR.
 

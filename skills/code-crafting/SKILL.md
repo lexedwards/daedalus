@@ -61,7 +61,7 @@ Before editing or assessing:
 - For tracked work, read and apply [keep-tracking-aligned](../principle-keep-tracking-aligned/SKILL.md). Pass the active issue and conventions to PR Delivery for review-stage updates; retain ownership of subsequent execution changes.
 - Trace the affected behavior, callers, and boundaries before choosing a change or making an assessment ([principle-trace-before-changing](../principle-trace-before-changing/SKILL.md)).
 - Locate the existing tests and seams.
-- When the trace leaves ambiguity, state a reasonable assumption unless the trace principle's ask condition holds.
+- When the trace leaves ambiguity, state a reasonable assumption unless the trace principle's ask condition holds. When that assumption sets a material default, read and apply [keep-decisions-current](../principle-keep-decisions-current/SKILL.md).
 
 ## Choose a Slice
 
