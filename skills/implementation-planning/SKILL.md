@@ -29,6 +29,7 @@ Break a plan into independently actionable tasks: working vertical slices for im
 3. **Draft vertical slices**
     - Read [automate-mechanics](../principle-automate-mechanics/SKILL.md). Include useful saved automation and its checks in the slice that needs it, and plan those scripts without implementing them; read and apply [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md).
     - Read [sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md) for dependency order and slice shape, and [smallest-complete-change](../principle-smallest-complete-change/SKILL.md) for task and review boundaries.
+    - For each open question, record what a wrong answer would force you to redo and which tasks it blocks; give only those tasks the blocking link.
     - Keep accepted correctness and safety constraints in the first slice that exposes the behavior; narrow the feature's scope rather than shipping known-invalid output and deferring its correction.
     - Include the checks and maintained documentation needed to use each implementation slice; add architecture diagrams when they explain a material boundary.
     - Ensure that important or critical decisions are preserved and captured in ADRs during the task, using [decision-capture](../decision-capture/SKILL.md).
