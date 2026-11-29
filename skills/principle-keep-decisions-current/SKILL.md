@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Each material decision has one current status, open, provisional, or accepted, recorded where the work that depends on it will read it.
 
-This governs a decision's status and where it is recorded. It does not cover rationale, workflow state, or obligation. Rationale belongs to [preserve-decision-context](../principle-preserve-decision-context/SKILL.md), workflow state to [keep-tracking-aligned](../principle-keep-tracking-aligned/SKILL.md), and whether a default may become a gate to [keep-gates-traceable](../principle-keep-gates-traceable/SKILL.md). It also does not cover an unchanged decision whose underlying conditions have changed.
+This governs a decision's status and where it is recorded. It does not cover rationale, workflow state, or obligation. Rationale belongs to [preserve-decision-context](../principle-preserve-decision-context/SKILL.md), workflow state to [keep-tracking-aligned](../principle-keep-tracking-aligned/SKILL.md), and whether a default may become a gate to [keep-gates-traceable](../principle-keep-gates-traceable/SKILL.md). An unchanged decision whose underlying conditions have changed belongs to [trace-before-changing](../principle-trace-before-changing/SKILL.md).
 
 - Record the status in the authoritative artifact that dependent work reads, such as the parent plan, requirements, ADR, or task. Chat, comments, and PR descriptions are not that artifact.
 - When a discussion or child task settles, reverses, or reopens a decision, update the authoritative artifact before reporting the work as done or handing it off.
