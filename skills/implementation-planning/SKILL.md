@@ -70,7 +70,7 @@ If the user later requests a commit or publication of local task files, load [in
 ```markdown
 ## Outcome
 
-A concise description of what will be achieved by completing this task.
+A concise description of what will be achieved by completing this task, independent of how it is reached.
 
 ## Context
 
@@ -81,6 +81,12 @@ What has brought about this task and why.
 Provide context of related work or omit section if none.
 
 - Blocked by ... (if any)
+
+## Proposed Approach
+
+How the task expects to reach the outcome. Whoever picks it up rechecks the approach against the current state; the outcome is what was agreed.
+
+- Assumptions: what the approach relies on about the project, tools, policies, or upstream options, each with its source and date.
 
 ## Delivery and Verification
 
