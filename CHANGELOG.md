@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.0](https://github.com/lexedwards/daedalus/compare/v0.7.0...v0.8.0) (2026-11-29)
+
+
+### Features
+
+* **skills:** add a principle for keeping decisions current ([#94](https://github.com/lexedwards/daedalus/issues/94)) ([348298f](https://github.com/lexedwards/daedalus/commit/348298fcc83b462ab5a5fab46f930196d8200018)), closes [#89](https://github.com/lexedwards/daedalus/issues/89)
+* **skills:** rank open questions by the rework a wrong answer forces ([#90](https://github.com/lexedwards/daedalus/issues/90)) ([e3a4eed](https://github.com/lexedwards/daedalus/commit/e3a4eedb81abe510f49d5df5a418dc6269b3603b)), closes [#86](https://github.com/lexedwards/daedalus/issues/86)
+* **skills:** recheck task premises before following them ([#93](https://github.com/lexedwards/daedalus/issues/93)) ([c8ab099](https://github.com/lexedwards/daedalus/commit/c8ab0996ef3acee163476f1970aec31ec1feef57)), closes [#88](https://github.com/lexedwards/daedalus/issues/88)
+* **skills:** separate feasibility from fit in adoption evidence ([#92](https://github.com/lexedwards/daedalus/issues/92)) ([a207a06](https://github.com/lexedwards/daedalus/commit/a207a067a44d29fccbf2f906ab650802622abc6e)), closes [#87](https://github.com/lexedwards/daedalus/issues/87)
+* **skills:** walk through the operation before slicing a plan ([#91](https://github.com/lexedwards/daedalus/issues/91)) ([a3ce2de](https://github.com/lexedwards/daedalus/commit/a3ce2de52cf78a6f391e9f1dc6a98a1017cef28b)), closes [#85](https://github.com/lexedwards/daedalus/issues/85)
+
 ## [0.7.0](https://github.com/lexedwards/daedalus/compare/v0.6.1...v0.7.0) (2026-11-27)
 
 
