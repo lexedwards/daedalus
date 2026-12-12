@@ -13,6 +13,7 @@ Break a plan into independently actionable tasks: working vertical slices for im
 
 1. **Gather context**
     - Read and apply [keep-gates-traceable](../principle-keep-gates-traceable/SKILL.md) when selecting blockers and completion gates.
+    - Read and apply [agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md). The task template below records each task's definition of done.
     - Apply [smallest-complete-change's build, adopt, or extend guidance](../principle-smallest-complete-change/SKILL.md#build-adopt-or-extend). Carry forward the solution decision, alternatives considered, and evidence; revisit consequential unresolved assumptions before dependent implementation, planning a bounded investigation when needed.
     - Read [public-work-public-tracking](../principle-public-work-public-tracking/SKILL.md) and select the task destination separately from the source document.
     - Read [integrate-through-review](../principle-integrate-through-review/SKILL.md) and establish the project's completion gate and any explicit delivery exception.
@@ -79,6 +80,10 @@ If the user later requests a commit or publication of local task files, load [in
 ## Outcome
 
 A concise description of what will be achieved by completing this task, independent of how it is reached.
+
+### Out of Scope
+
+Adjacent work this task will not do. Discoveries here become follow-up tasks.
 
 ## Context
 

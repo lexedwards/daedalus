@@ -4,7 +4,7 @@ Before defining an investigation's deliverable, read and apply [match-delivery-t
 
 ## Agree Before Execution
 
-Establish a short contract with the user before running experiments:
+Establish a short contract with the user before running experiments. It is the investigation's definition of done: record and check it under [agree-definition-of-done](../../principle-agree-definition-of-done/SKILL.md).
 
 - **Question and decision:** what uncertainty must be resolved, and what decision will the evidence support? State whether the investigation tests feasibility (does the candidate work?) or fit (does it suit the intended environment and its obligations? See [Build, Adopt, or Extend](../../principle-smallest-complete-change/SKILL.md#build-adopt-or-extend)).
 - **Bounds:** permitted systems, data, side effects, time or effort budget, and stopping condition. Preserve authorization and safety boundaries even for disposable code.

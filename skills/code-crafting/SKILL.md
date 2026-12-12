@@ -65,6 +65,8 @@ Before editing or assessing:
 
 ## Choose a Slice
 
+Before writing or delegating, read and apply [agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md). Judge each later step and discovery against the recorded definition.
+
 For an investigation, first read [investigation completion](references/investigations.md), apply its delivery principle, and agree the execution contract. Give intentionally maintained tooling an explicit implementation slice and verification requirements.
 
 Before writing or delegating implementation work, read and apply [isolate-mutable-state](../principle-isolate-mutable-state/SKILL.md). Establish the working environment before editing, not at PR publication time.
@@ -142,7 +144,7 @@ When verified increments form one complete reviewable outcome under the sizing p
 
 Remain the owner of any requested corrections: trace the finding, implement and check the correction, checkpoint it, then resume publication with the updated evidence. Do not restart the whole task at a skill handoff.
 
-Report completion at the agreed delivery gate under the integration principle.
+Report completion at the agreed delivery gate under the integration principle, checking each criterion of the recorded definition of done.
 
 Review is done when the scope is answered, findings are evidence-backed, trade-offs or recommendations are clear, and residual uncertainty is explicit.
 
@@ -150,7 +152,7 @@ Use only the fields that apply:
 
 ```text
 Implemented: [behavior or change]
-Verified: [checks or evidence]
+Verified: [each acceptance criterion with its check or evidence]
 Delivery: [reached state, PR links or local-only exception, and outstanding gates]
 Remaining: [required work, optional follow-up, and residual risk, distinguished if present]
 ```
