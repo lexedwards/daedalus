@@ -64,6 +64,20 @@ Opening a PR does not end the work when the agreed delivery gate is later. Keep 
 2. Wait with what the harness offers, such as scheduled or background checks or forge events, rather than repeated manual polling. If it offers none, report the exact state, what to watch, and the next expected event, then hand back.
 3. Triage new CI failures and review findings as they arrive, without waiting for a new prompt. Route in-scope defects to the owning workflow. Record out-of-scope findings as proposed follow-ups; do not expand the PR to fix them.
 
+On GitHub, check state with the bundled watcher rather than ad-hoc forge queries. It needs Node and an authenticated `gh`, and its path is relative to this skill's directory. Run it with `--help` for options, output, and exit statuses.
+
+```bash
+node scripts/pr-watch.mjs [--repo <owner/name>] [--wait] [--interval <seconds>] [--timeout <seconds>] <pr>...
+```
+
+List a stack root first. A background `--wait` run exits when something needs attention, so its exit can serve as the wake-up signal. Act on each verdict:
+
+- `act`: triage the listed reasons as below.
+- `wait`: keep waiting. A `--wait` timeout (exit 3) counts against the idle bound.
+- `blocked`: stop and report the named gate.
+- `done`: that PR's follow-through ends. Treat a merged parent as a stack change.
+- Exit 4 or 5: `gh` is missing or not authenticated. Report it rather than working around it.
+
 Before pushing a correction, check that [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md) covers it; a gate set only by project default does not.
 
 Triage each finding as follows:
