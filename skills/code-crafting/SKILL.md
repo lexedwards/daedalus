@@ -144,7 +144,7 @@ When verified increments form one complete reviewable outcome under the sizing p
 
 Remain the owner of any requested corrections: trace the finding, implement and check the correction, checkpoint it, then resume publication with the updated evidence. Do not restart the whole task at a skill handoff.
 
-Report completion at the agreed delivery gate under the integration principle, checking each criterion of the recorded definition of done. When the work reaches that gate or is abandoned or handed off, read and apply [dispose-owned-resources](../principle-dispose-owned-resources/SKILL.md).
+Report completion at the agreed delivery gate under the integration principle, checking each criterion of the recorded definition of done. When the work reaches that gate or is abandoned or handed off, read and apply [dispose-owned-resources](../principle-dispose-owned-resources/SKILL.md). At verified closure, also follow [Retrospective's closure suggestion](../retrospective/SKILL.md#suggest-at-closure).
 
 Review is done when the scope is answered, findings are evidence-backed, trade-offs or recommendations are clear, and residual uncertainty is explicit.
 
