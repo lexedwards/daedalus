@@ -88,6 +88,15 @@ The shared schema accepts comma-separated `tools` strings as well as arrays, and
 
 Shared agent files written for OpenCode V2 carry `permissions`, `mode`, `hidden`, and `steps`. None is a documented Copilot CLI agent field. Copilot does not enforce their restrictions: with `tools` absent, the agent gets all tools. Whether Copilot ignores the unknown keys silently or warns is unverified. Read-only and no-delegation constraints therefore rely on the agent prompt in Copilot.
 
+## Block subagent launch
+
+Verified: 2026-12-12. Evidence: documented in the [CLI command reference][cli] and [shared agent reference][shared]. No local binary reproduction.
+
+- The CLI launches subagents with the `task` tool. The shared reference maps the `agent` tool alias, with compatible aliases `custom-agent` and `Task`, to custom-agent invocation.
+- Agent frontmatter has no deny list. The only per-agent control is the `tools` allowlist: omitting `agent` blocks launch, but every other needed tool must then be listed.
+- `--excluded-tools` and `--deny-tool` apply to the whole session. `subagents.maxDepth` is a user setting that applies only to usage-based billing. None of these ships in an agent file.
+- A definition shared with Claude Code cannot carry a Copilot `tools` list: Claude also reads `tools` as an exclusive allowlist, with different tool names. In a shared file, keep the no-delegation rule in the prompt. Whether Copilot ignores Claude's `disallowedTools` silently or warns is unverified.
+
 ## Agent identity, priority, and conflicts
 
 Source: [CLI command reference][cli], with contradiction from [config directory][settings].

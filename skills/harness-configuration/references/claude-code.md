@@ -54,7 +54,7 @@ Location: YAML frontmatter in a Markdown agent; body is system prompt. Source: [
 | `name` | string | Required | Identity, independent of filename; cannot start with `-` or contain `:` |
 | `description` | string | Required | Delegation routing |
 | `tools` | Comma-separated string or list | Inherit available subagent tools | Exclusive tool selection; zero resolved tools usually prevents launch |
-| `disallowedTools` | Same forms | Empty denial | Remove tools before resolving allowlist; specifier such as `Bash(git push *)` removes the whole tool |
+| `disallowedTools` | Same forms | Empty denial | Remove tools before resolving allowlist; specifier such as `Bash(git push *)` removes the whole tool. `Agent` blocks subagent launch |
 | `model` | Alias, full ID, `inherit` | Model resolution order | Requested model subject to policy/fallback |
 | `permissionMode` | `default`, `manual`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan` | Parent mode | Parent mode can override/restrict it; `manual` alias v2.1.200+ |
 | `maxTurns` | Integer turn limit | No authored cap | Partial result at limit, resumable |
@@ -84,11 +84,21 @@ Source: [subagents][agents].
 
 Directories are recursive. Same-name definitions within one scope tree use filesystem read order; avoid depending on it. Existing watched user/project directories update within seconds; new top-level agent directories and added-directory agents require restart.
 
-- Plugin agents ignore `hooks`, `mcpServers`, `permissionMode`, and `initialPrompt`; place applicable integration settings in plugin components instead.
+- Plugin agents ignore `hooks`, `mcpServers`, `permissionMode`, and `initialPrompt`; place applicable integration settings in plugin components instead. The [plugin components reference][components] lists `tools` and `disallowedTools` as supported in plugin agents.
 - `--agents` JSON uses object keys as identities and `prompt` for the body. It supports the operational fields above but ignores `color` and `experimental`.
 - Model order: per-invocation model → definition model → `CLAUDE_CODE_SUBAGENT_MODEL` → parent. Force environment setting can override this; order changed in v2.1.251.
 - Parent `bypassPermissions`, `acceptEdits`, or `auto` mode overrides the authored agent mode. Other parent modes permit the authored mode except `bypassPermissions` (v2.1.267+).
 - Tools available to foreground/background agents differ. A named tool can be removed by the runtime even if the definition grants it.
 
+## Block subagent launch
+
+Verified: 2026-12-12. Evidence: documented in [subagents][agents] and [plugin components][components]. No runtime reproduction.
+
+- Subagents launch through the `Agent` tool, renamed from `Task` in v2.1.63. `Task` still works as an alias in settings and agent definitions.
+- By default a subagent can launch its own subagents, up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
+- To stop one agent launching subagents, add `Agent` to `disallowedTools`, or omit it from `tools`. Prefer `disallowedTools: Agent` in shared files: an authored `tools` list is an exclusive allowlist with Claude tool names, which other harnesses read differently.
+- Plugin agents honor `disallowedTools`. Settings `permissions.deny` rules such as `Agent(name)` stop launching a named agent for the whole session, not tool use inside one agent.
+
 [skills]: https://code.claude.com/docs/en/skills.md
 [agents]: https://code.claude.com/docs/en/sub-agents.md
+[components]: https://code.claude.com/docs/en/plugins/components.md

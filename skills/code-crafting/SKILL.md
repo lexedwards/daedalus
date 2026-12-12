@@ -69,7 +69,7 @@ Before writing or delegating, read and apply [agree-definition-of-done](../princ
 
 For an investigation, first read [investigation completion](references/investigations.md), apply its delivery principle, and agree the execution contract. Give intentionally maintained tooling an explicit implementation slice and verification requirements.
 
-Before writing or delegating implementation work, read and apply [isolate-mutable-state](../principle-isolate-mutable-state/SKILL.md). Establish the working environment before editing, not at PR publication time.
+Before writing or delegating implementation work, read and apply [isolate-mutable-state](../principle-isolate-mutable-state/SKILL.md). Establish the working environment before editing, not at PR publication time. When you delegate exploration or implementation, name the `minion` agent as the worker instead of a built-in one; it is hidden from subagent lists.
 
 Read and apply [sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md) when choosing implementation, commit, and PR boundaries. Choose one complete slice that proves a behavior before building dependent work:
 

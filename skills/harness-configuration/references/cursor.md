@@ -44,6 +44,12 @@ Location: YAML frontmatter in a Markdown file. Body is the agent prompt. Source:
 
 All five fields are optional. Unknown fields, invalid types, invalid names, malformed YAML, and agent live-reload behavior are unverified. `readonly` is not spelled `readOnly`, and `is_background` is not Claude's `background`.
 
+### Block subagent launch
+
+Verified: 2026-12-12. Evidence: documented in [subagents][agents]; that page now names the product Grok Build. No runtime reproduction.
+
+Subagents launch through the Task tool. Since version 2.5, the main agent and its direct subagents can launch subagents; a subagent launched by another subagent cannot. No subagent field blocks launch: `readonly` restricts writes, not delegation. The page says hooks or tool policies can block spawning, but these are configured outside the agent file, and scoping them to one subagent is unverified. Keep a no-delegation rule in the agent prompt.
+
 Model syntax supports `model-id[option=value,option=value]`, with model-specific options such as `effort`, `context`, or `fast`. Empty brackets pin the base variant. Admin restrictions, plan limitations, and legacy Max Mode settings can select a compatible fallback model rather than the exact authored one. Inspect the task card to see the model actually used.
 
 ## Agent discovery and conflicts

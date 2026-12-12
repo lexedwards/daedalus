@@ -54,6 +54,7 @@ Unknown-field behavior is format-specific. A harness can ignore skill frontmatte
 | Intent | Harness-specific controls | Conflict |
 | --- | --- | --- |
 | Read-only agent | OpenCode ordered `permissions`; Codex `sandbox_mode`; Claude `tools`/`disallowedTools` and permission mode; Cursor `readonly`; Copilot `tools`; Pi example `tools` | Different scope and enforcement; allowing shell execution can retain writes even without edit tools |
+| No subagent launch | OpenCode `permissions` deny on `subagent`; Claude `disallowedTools: Agent`; Copilot `tools` allowlist without `agent`; Cursor none in the agent file | Copilot's only control is an allowlist that conflicts with Claude `tools`; see [Block subagent launch](#block-subagent-launch) |
 | Background agent | Claude `background`; Cursor `is_background`; Pi extension dispatch mode; OpenCode subagent call mode | A copied spelling can lose the intended behavior |
 | Tool selection | Claude/Copilot/Pi agent `tools`; OpenCode `permissions`; Codex session settings | Names and empty-list meaning differ |
 | Model choice | OpenCode `provider/model#variant`; Codex model plus `model_reasoning_effort`; Claude ID/alias plus `effort`; Cursor bracket options; Copilot `models`/`modelPolicy`/`reasoningEffort`; Pi child CLI model | Similar `model` fields have different syntax, override order, and fallback |
@@ -111,6 +112,27 @@ disallowedTools: Write, Edit
 ```
 
 Claude interprets these agent fields, subject to parent permission mode. Cursor needs its documented `readonly` control; Copilot CLI needs its tool-selection format; Pi's example extension consumes neither restriction field. Compatibility directory discovery does not preserve the authored operational constraints.
+
+### Block subagent launch
+
+Verified: 2026-12-12 for OpenCode, Claude Code, Copilot CLI, and Cursor; Codex and Pi not assessed. One Markdown agent file shared by these four can carry:
+
+```yaml
+disallowedTools: Agent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+```
+
+| Harness | Control in the shared file | Enforced |
+| --- | --- | --- |
+| [OpenCode V2](opencode-v2.md) | `permissions` deny on `subagent` | Yes, documented |
+| [Claude Code](claude-code.md#block-subagent-launch) | `disallowedTools: Agent`, honored in plugin agents | Yes, documented |
+| [Copilot CLI](github-copilot-cli.md#block-subagent-launch) | None; a `tools` allowlist would conflict with Claude `tools` | No; prompt rule only |
+| [Cursor](cursor.md#block-subagent-launch) | None; no agent field exists | No; prompt rule only |
+
+Claude silently ignores unknown fields, including `permissions`. Native OpenCode, Copilot, and Cursor handling of the unknown key is unverified; a plugin loader that copies only known fields, as this repository's OpenCode adapter does, avoids the question for OpenCode. Keep a prompt rule against delegation as the fallback for hosts that enforce nothing.
 
 ### Display name differs from identity
 
