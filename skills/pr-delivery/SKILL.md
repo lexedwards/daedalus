@@ -64,7 +64,7 @@ Opening a PR does not end the work when the agreed delivery gate is later. Keep 
 2. Wait with what the harness offers, such as scheduled or background checks or forge events, rather than repeated manual polling. If it offers none, report the exact state, what to watch, and the next expected event, then hand back.
 3. Triage new CI failures and review findings as they arrive, without waiting for a new prompt. Route in-scope defects to the owning workflow. Record out-of-scope findings as proposed follow-ups; do not expand the PR to fix them.
 
-The request that set the gate covers in-scope corrections pushed to the same PR. It does not cover merging, scope changes, or new PRs.
+Before pushing a correction, check that [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md) covers it; a gate set only by project default does not.
 
 Triage each finding as follows:
 
