@@ -19,5 +19,5 @@ Collection of agent skills to extend capabilities or bring consistency across ha
 - [Sequence Verifiable Slices](principle-sequence-verifiable-slices/SKILL.md): order tasks, experiments, and delivery around verified outcomes and explicit dependencies.
 - [Incremental Commits](incremental-commits/SKILL.md): checkpoint implementation with passing commits, meaningful Conventional Commit scopes, and contextual issue references. [Smallest Complete Change](principle-smallest-complete-change/SKILL.md) keeps review boundaries useful rather than merely small.
 - [Integrate Through Review](principle-integrate-through-review/SKILL.md): distinguish local proof, central checks, independent review, and integration.
-- [PR Delivery](pr-delivery/SKILL.md): apply delivery principles to PR publication and requested CI and review follow-up. It does not provision workspaces or authorize merging.
+- [PR Delivery](pr-delivery/SKILL.md): apply delivery principles to PR publication and follow the PR through CI and review to the agreed delivery gate. It does not provision workspaces or authorize merging.
 - [Retrospective](retrospective/SKILL.md): review closed sessions on explicit request, propose durable local improvements or sanitized Daedalus feature requests, and wait for approval before acting.
