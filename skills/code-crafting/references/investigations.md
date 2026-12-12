@@ -12,7 +12,7 @@ Establish a short contract with the user before running experiments. It is the i
 - **Completion:** who reviews the findings, where they are recorded, and what constitutes acceptance. A reviewed report, issue comment, or reference artifact can be the delivery gate without a production merge.
 - **Artifact disposition:** which artifacts will be discarded, retained as non-maintained references, or integrated as maintained tooling. Do not assume all experimental code must be merged or rejected. Confirm changes to this agreement before expanding the work.
 
-Use isolated state for experiments ([isolate-mutable-state](../../principle-isolate-mutable-state/SKILL.md)). Keep useful reproduction instructions and sanitized evidence even when the executable artifacts are disposable. Discard only artifacts owned by this investigation and authorized for removal; do not publish sensitive evidence.
+Use isolated state for experiments ([isolate-mutable-state](../../principle-isolate-mutable-state/SKILL.md)). Keep useful reproduction instructions and sanitized evidence even when the executable artifacts are disposable. Dispose of the investigation's artifacts that are authorized for removal under [dispose-owned-resources](../../principle-dispose-owned-resources/SKILL.md), following the agreed disposition; do not publish sensitive evidence.
 
 ## Findings and Handoff
 
