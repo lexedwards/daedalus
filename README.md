@@ -25,7 +25,7 @@ Requires **OpenCode 2.0.11 or later**. Install globally:
 opencode plugin add 'github:lexedwards/daedalus#main'
 ```
 
-Start a new session. The plugin registers the bundled skills and agents; existing definitions with matching IDs take precedence.
+Start a new session. The plugin registers the bundled skills and agents; existing definitions with matching IDs take precedence. It also asks context compaction to keep the active tracked item, its stage, and where its definition of done lives, so work resumes on the right task.
 
 To use a local checkout globally, run `bun install --frozen-lockfile` there and add its root directory to your global `~/.config/opencode/opencode.jsonc`:
 

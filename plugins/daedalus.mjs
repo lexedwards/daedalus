@@ -1,6 +1,7 @@
 import { Plugin } from '@opencode/plugin';
 import { readSkills } from './skills.mjs';
 import { readAgents } from './agents.mjs';
+import { keepActiveTask } from './compaction.mjs';
 
 export default Plugin.define({
   id: 'daedalus',
@@ -16,5 +17,6 @@ export default Plugin.define({
         if (!editor.get(agent.id)) editor.update(agent.id, (draft) => Object.assign(draft, agent));
       }
     });
+    await ctx.session.hook('compaction', keepActiveTask);
   },
 });
