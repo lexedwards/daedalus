@@ -21,6 +21,15 @@ async function agentsOnDisk() {
     .map((entry) => entry.name.slice(0, -'.md'.length)).sort();
 }
 
+function sessionContext(hooks = new Map()) {
+  return {
+    async hook(name, callback) {
+      hooks.set(name, callback);
+      return { async dispose() {} };
+    },
+  };
+}
+
 function agentContext(registered = new Map()) {
   return {
     async transform(callback) {
@@ -40,7 +49,7 @@ function agentContext(registered = new Map()) {
 
 test('registers bundled agents with prompts, settings, and ordered permissions, without pinned models', async () => {
   const registered = new Map();
-  await plugin.setup({
+  await plugin.setup({ session: sessionContext(),
     skill: { async transform() {} },
     agent: agentContext(registered),
   });
@@ -65,14 +74,14 @@ test('registers bundled agents with prompts, settings, and ordered permissions, 
 test('preserves existing agents on registration and transform replay', async () => {
   const existing = { ...Agent.Info.default('reviewer'), system: 'Project-specific reviewer' };
   const registered = new Map([[existing.id, existing]]);
-  await plugin.setup({ skill: { async transform() {} }, agent: agentContext(registered) });
+  await plugin.setup({ session: sessionContext(), skill: { async transform() {} }, agent: agentContext(registered) });
   assert.equal(registered.get('reviewer'), existing);
   assert.equal(registered.size, (await agentsOnDisk()).length);
 });
 
 test('gates adversarial mutation edits and checks on approval without granting delegation', async () => {
   const registered = new Map();
-  await plugin.setup({ skill: { async transform() {} }, agent: agentContext(registered) });
+  await plugin.setup({ session: sessionContext(), skill: { async transform() {} }, agent: agentContext(registered) });
   const hunter = registered.get('adversarial');
   for (const action of ['edit', 'shell']) {
     assert.deepEqual(hunter.permissions.filter((rule) => rule.action === action), [
@@ -127,7 +136,7 @@ async function fixture(frontmatter, run) {
 
 test('registers every skill on disk with its guidance', async () => {
   const registered = new Map();
-  await plugin.setup({
+  await plugin.setup({ session: sessionContext(),
     agent: agentContext(),
     skill: {
       async transform(callback) {
@@ -149,7 +158,7 @@ test('registers every skill on disk with its guidance', async () => {
 test('preserves an existing skill and remains duplicate-free on transform replay', async () => {
   const existing = { id: 'code-crafting', content: 'Project-specific instructions' };
   const registered = new Map([[existing.id, existing]]);
-  await plugin.setup({
+  await plugin.setup({ session: sessionContext(),
     agent: agentContext(),
     skill: {
       async transform(callback) {
@@ -240,4 +249,17 @@ test('rejects malformed bundled definitions with the skill path in the error', a
       await assert.rejects(load, /Cannot load bundled skill example .*SKILL\.md/);
     });
   }
+});
+
+test('asks compaction to keep the active tracked item and its definition of done', async () => {
+  const hooks = new Map();
+  await plugin.setup({ session: sessionContext(hooks), skill: { async transform() {} }, agent: agentContext() });
+  const compaction = { system: [{ type: 'text', text: 'Summarize the conversation.' }], messages: [] };
+  await hooks.get('compaction')(compaction);
+  assert.equal(compaction.system[0].text, 'Summarize the conversation.');
+  const [added] = compaction.system.slice(1);
+  assert.equal(added.type, 'text');
+  assert.match(added.text, /active tracked item/);
+  assert.match(added.text, /definition of done/);
+  assert.match(added.text, /re-read/);
 });

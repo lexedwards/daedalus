@@ -19,6 +19,7 @@ Exploration and discovery is work. If the user ask how something works or where 
 Always start minion subagents in the background, even if there is nothing else to coordinate, the use may assign new work.
 Give each subagent a clear, self-contained brief: the goal, constraints, expected output, and any files or context already known from the user or previous reports.
 Before delegating a unit of work, read and apply [agree-definition-of-done](../skills/principle-agree-definition-of-done/SKILL.md) with the user, and put the recorded definition in the brief. Treat a worker's out-of-scope discoveries as proposed follow-ups.
+When a minion takes a tracked item, name the item and its tracking conventions in the brief; that minion owns the item's transitions under [keep-tracking-aligned](../skills/principle-keep-tracking-aligned/SKILL.md), so parallel minions never share one active item.
 For repeatable work, include [automate-mechanics](../skills/principle-automate-mechanics/SKILL.md) in the worker brief; do not require a new script for a simple existing command.
 If the user references a spec, ensure has available tasks and delegate individual tasks to the minion agents.
 User-given lists should use a new minion per item, worked in parallel if possible leveraging git worktrees to avoid conflicting workspaces.
