@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.0](https://github.com/lexedwards/daedalus/compare/v0.8.0...v0.9.0) (2026-12-12)
+
+
+### Features
+
+* **agents:** make minion the default worker on every harness ([#105](https://github.com/lexedwards/daedalus/issues/105)) ([53c8fbf](https://github.com/lexedwards/daedalus/commit/53c8fbfe609a8e40a143776d73f0299733536e43)), closes [#102](https://github.com/lexedwards/daedalus/issues/102)
+* **skills:** add a PR watcher to PR Delivery ([#109](https://github.com/lexedwards/daedalus/issues/109)) ([5547876](https://github.com/lexedwards/daedalus/commit/5547876a79492e03448bf752f09cf120d88f057f)), closes [#101](https://github.com/lexedwards/daedalus/issues/101)
+* **skills:** add a principle for agreeing the definition of done ([#103](https://github.com/lexedwards/daedalus/issues/103)) ([d297e15](https://github.com/lexedwards/daedalus/commit/d297e15fdd9d91d5d0e0ca3209a5fa5da1aebab4)), closes [#97](https://github.com/lexedwards/daedalus/issues/97)
+* **skills:** add a principle for disposing of task-owned resources ([#107](https://github.com/lexedwards/daedalus/issues/107)) ([f4e8981](https://github.com/lexedwards/daedalus/commit/f4e8981b1d3c8b8cfda895f44fdee3d3b3cca1f7)), closes [#100](https://github.com/lexedwards/daedalus/issues/100)
+* **skills:** add a read-only workspace audit for owned resources ([#110](https://github.com/lexedwards/daedalus/issues/110)) ([54a7b2e](https://github.com/lexedwards/daedalus/commit/54a7b2e188d7064d1789799a5b6b5689e703bfce)), closes [#101](https://github.com/lexedwards/daedalus/issues/101)
+* **skills:** follow a PR through to its agreed delivery gate ([#104](https://github.com/lexedwards/daedalus/issues/104)) ([a3ddc38](https://github.com/lexedwards/daedalus/commit/a3ddc3834c7db1891a73091936a277153ff9f6c8)), closes [#96](https://github.com/lexedwards/daedalus/issues/96)
+* **skills:** keep the active tracked item through compaction and concurrency ([#106](https://github.com/lexedwards/daedalus/issues/106)) ([686d547](https://github.com/lexedwards/daedalus/commit/686d5479de400542977929dc813d0788305e08e0)), closes [#98](https://github.com/lexedwards/daedalus/issues/98)
+* **skills:** suggest a retrospective at closure and run it separately ([#108](https://github.com/lexedwards/daedalus/issues/108)) ([66d5a61](https://github.com/lexedwards/daedalus/commit/66d5a61efec7c069dd2b284dd18343b82d1447dc)), closes [#99](https://github.com/lexedwards/daedalus/issues/99)
+
 ## [0.8.0](https://github.com/lexedwards/daedalus/compare/v0.7.0...v0.8.0) (2026-11-29)
 
 
