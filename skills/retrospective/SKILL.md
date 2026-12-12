@@ -1,6 +1,6 @@
 ---
 name: retrospective
-description: Review a closed agent session for durable improvements to the local agent environment or global Daedalus workflows. Use only when the user explicitly requests a retrospective after work has ended; require approval before edits or issue publication.
+description: Review a closed agent session for durable improvements to the local agent environment or global Daedalus workflows. Use only when the user explicitly requests a retrospective after work has ended, or accepts one suggested at closure; require approval before edits or issue publication.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ Improve future agent work from session evidence, not a general session summary. 
 
 ## Suggest at Closure
 
-When a unit of work reaches its recorded definition of done ([agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md)) with verified evidence, the closing workflow may suggest a retrospective once. Do not suggest it at pauses, blocked steps, or partial handoffs, and do not repeat it after the user declines or ignores it.
+When a unit of work reaches its recorded definition of done ([agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md)) with verified evidence, the agent that reports to the user may suggest a retrospective once for that unit of work. A delegated worker reports closure to its delegator and does not suggest it. Do not suggest it at pauses, blocked steps, or partial handoffs, and do not repeat it after the user declines or ignores it.
 
 If the user accepts, run it outside the closed session so improvement work does not mix with delivery:
 
