@@ -93,7 +93,7 @@ Agent-definition fields unless the location column says otherwise. Related rows 
 | `sandbox_mode` | Child execution sandbox | Session-config enum | Inherited | [Codex](references/codex.md) | A session config layer, not Markdown frontmatter; check model/tool configuration separately |
 | `nickname_candidates` | Display nickname pool | string list | Absent | [Codex](references/codex.md) | Blank, duplicate, or invalid candidate names rejected |
 | `skills.config` | Per-file skill enablement | Path/boolean entry list | Inherited | [Codex](references/codex.md) | Not Claude's skill preload list |
-| `disallowedTools` | Remove agent tools | Comma-separated string or list | No authored denial | [Claude](references/claude-code.md) | A tool specifier removes the whole tool; not skill `disallowed-tools` |
+| `disallowedTools` | Remove agent tools | Comma-separated string or list | No authored denial | [Claude](references/claude-code.md) | A tool specifier removes the whole tool; not skill `disallowed-tools`. `Agent` blocks subagent launch; other hosts need their own control, see [compatibility](references/compatibility.md#block-subagent-launch) |
 | `permissionMode` | Agent permission mode | Mode enum | Parent mode | [Claude](references/claude-code.md) | Parent mode may override; ignored in plugin agents |
 | `maxTurns` | Agent turn cap | integer | No authored cap | [Claude](references/claude-code.md) | Limit returns partial output and can be resumed |
 | `skills` | Full skill preload | Skill-name list | No authored preload | [Claude](references/claude-code.md) | Explicit-only skills cannot be preloaded; not discovery paths |

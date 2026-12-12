@@ -50,7 +50,8 @@ Evidence: documented and source-backed. The reference links the inspected parser
 | --- | --- |
 | [Documentation index](https://code.claude.com/docs/llms.txt) | Discover current pages |
 | [Skills](https://code.claude.com/docs/en/skills.md) | Full frontmatter table, parse fallback, precedence, upload differences |
-| [Subagents](https://code.claude.com/docs/en/sub-agents.md) | Full agent table, skipped files, CLI definitions, plugin exceptions |
+| [Subagents](https://code.claude.com/docs/en/sub-agents.md) | Full agent table, skipped files, CLI definitions, plugin exceptions, `Agent` tool and nesting depth |
+| [Plugin components](https://code.claude.com/docs/en/plugins/components.md) | Supported and ignored frontmatter fields in plugin agents (added 2026-12-12) |
 
 Evidence: documented. Pages include feature-specific minimum versions; preserve these when updating. Claude Code's complete runtime parser is not used as evidence here. Do not confuse local Claude Code loading with claude.ai upload validation.
 
@@ -61,7 +62,7 @@ Evidence: documented. Pages include feature-specific minimum versions; preserve 
 | [Skills](https://cursor.com/docs/skills) | Frontmatter, scoping, compatibility directories, badge fallback |
 | [Subagents](https://cursor.com/docs/subagents) | Fields, agent precedence, model fallback |
 
-Evidence: documented. The `.md` variants returned 404 during this check; use the HTML pages. General unknown-field, malformed YAML, skill collision, and Codex TOML compatibility behavior are unverified.
+Evidence: documented. The `.md` variants returned 404 during this check; use the HTML pages. On 2026-12-12 the subagents `.md` variant loaded, named the product Grok Build, and documented nested launch limits. General unknown-field, malformed YAML, skill collision, and Codex TOML compatibility behavior are unverified.
 
 ## GitHub Copilot CLI
 
