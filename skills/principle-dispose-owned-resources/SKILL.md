@@ -14,7 +14,7 @@ This governs the lifecycle of created resources, not whether to create them. Sep
 - Put temporary files in a session- or task-scoped location. When that space runs out, report it; do not switch to an arbitrary directory, where ownership becomes unclear.
 - At closure, remove your own resources once their contents are integrated or no longer needed. Closure means the work reached its delivery gate or was abandoned. Report what was removed, and anything kept and why.
 - On handoff, record the resources and their state in the handoff instead of removing them; the receiving owner disposes of them.
-- Keep anything that holds unintegrated work, such as uncommitted changes or unpushed commits, and ask before removing it. Delete remote branches only under the repository's convention.
+- The task's request covers removing local resources it created whose contents are integrated or disposable under the agreed disposition. Ask before removing anything else, including resources that hold unintegrated work such as uncommitted changes or unpushed commits, data-bearing volumes or images, and remote branches the repository's convention does not remove.
 - Never remove a resource you cannot attribute to the task, even when it looks stale. Report it instead.
 
 **The tests:**
