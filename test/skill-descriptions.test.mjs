@@ -41,3 +41,30 @@ test('every skill description has the selection shape for its invocation mode', 
     }
   }
 });
+
+async function markdownFiles(directory) {
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  return entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md')).map((entry) => path.join(entry.parentPath, entry.name));
+}
+
+test('only user-invoked workflows link into user-invoked workflows', async () => {
+  const skills = await frontmatters();
+  const userInvoked = new Set(skills.filter((skill) => skill.explicitOnly && !skill.name.startsWith('principle-')).map((skill) => skill.name));
+  assert.ok(userInvoked.has('retrospective'));
+  const sources = [
+    ...(await Promise.all(skills.filter((skill) => !userInvoked.has(skill.name)).map((skill) => markdownFiles(path.join(skillsDirectory, skill.name))))).flat(),
+    ...(await markdownFiles(fileURLToPath(new URL('../agents/', import.meta.url)))),
+  ];
+  const violations = [];
+  for (const file of sources) {
+    const text = await readFile(file, 'utf8');
+    const targets = [...text.matchAll(/\]\(<?([^)#\s>]+)[^)]*\)|^\s*\[[^\]]+\]:\s*<?([^#\s>]+)/gm)].map((match) => match[1] ?? match[2]);
+    for (const target of targets) {
+      if (/^[a-z]+:/i.test(target)) continue;
+      const [top] = path.relative(skillsDirectory, path.resolve(path.dirname(file), target)).split(path.sep);
+      if (!userInvoked.has(top)) continue;
+      violations.push(`${path.relative(skillsDirectory, file)} -> ${target}`);
+    }
+  }
+  assert.deepEqual(violations, []);
+});

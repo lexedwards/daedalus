@@ -69,7 +69,7 @@ Use harness-configuration to adapt these agents to my setup: [environment].
 Use retrospective to review this finished session for durable local or global improvements.
 ```
 
-[Retrospective](skills/retrospective/SKILL.md) runs only on explicit request or acceptance after work has ended, including an explicit stop or handoff. Code Crafting suggests it once when work reaches its definition of done, and it runs in a separate session that refers to the closed one. It proposes local agent-environment improvements and sanitized Daedalus feature requests, with approval required before edits or publication.
+[Retrospective](skills/retrospective/SKILL.md) runs only on explicit request or acceptance after work has ended, including an explicit stop or handoff. Code Crafting and the orchestrator suggest it once when work reaches its definition of done, under [Suggest a Retrospective at Closure](skills/principle-suggest-retrospective-at-closure/SKILL.md), and it runs in a separate session that refers to the closed one. It proposes local agent-environment improvements and sanitized Daedalus feature requests, with approval required before edits or publication.
 
 For coordinated work, select the `orchestrator` agent in OpenCode, or start Copilot with `copilot --agent orchestrator`. Some specialist agents specify models that must be available in your host.
 

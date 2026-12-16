@@ -6,16 +6,7 @@ disable-model-invocation: true
 
 # Retrospective
 
-Improve future agent work from session evidence, not a general session summary. Run only on explicit user request or acceptance; never run automatically.
-
-## Suggest at Closure
-
-When a unit of work reaches its recorded definition of done ([agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md)) with verified evidence, the agent that reports to the user may suggest a retrospective once for that unit of work. A delegated worker reports closure to its delegator and does not suggest it. Do not suggest it at pauses, blocked steps, or partial handoffs, and do not repeat it after the user declines or ignores it.
-
-If the user accepts, run it outside the closed session so improvement work does not mix with delivery:
-
-1. Start a fresh or background session where the harness supports one. Give it the closed session's identifier or transcript as its source, and an explicit request to run this retrospective on that source.
-2. Where the harness cannot start one, give the user the reference or command to start it themselves.
+Improve future agent work from session evidence, not a general session summary. Run only on explicit user request or acceptance; never run automatically. When and where an agent offers it belongs to [suggest-retrospective-at-closure](../principle-suggest-retrospective-at-closure/SKILL.md).
 
 ## 1. Check Closure and Scope
 
