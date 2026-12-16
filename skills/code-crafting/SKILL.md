@@ -35,7 +35,7 @@ Before inspecting project files, identify every work mode present in the request
 - Investigation or experiment: read [trace-before-changing](../principle-trace-before-changing/SKILL.md) and [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md). Agree the investigation contract below before experimental execution; apply implementation principles to any tooling intentionally retained as maintained code.
 - Hillclimb, the sustained improvement of one metric against a target: read [trace-before-changing](../principle-trace-before-changing/SKILL.md), [iterate-against-a-measure](../principle-iterate-against-a-measure/SKILL.md), and [validate-measurements](../principle-validate-measurements/SKILL.md), then read [Hillclimb](references/hillclimb.md) before recording the baseline. A one-off performance fix is a bug fix or implementation instead.
 
-Read each starting principle once. Read the guidance named in this section here; read other linked guidance only when the work reaches the step that names it. A bounded question may never reach the delivery, disposal, or closure steps.
+Read each starting principle once. Read any other linked guidance, including the skills loaded before a write, commit, or publish action, only when the work reaches the action or step that names it. A bounded question may never reach the delivery, disposal, or closure steps.
 
 Before generating code, tests, or explanations, read [make-structure-visible](../principle-make-structure-visible/SKILL.md). Use it to expose logical grouping, sequence, and branches in the chosen representation.
 
