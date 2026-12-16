@@ -58,7 +58,8 @@ test('only user-invoked workflows link into user-invoked workflows', async () =>
   const violations = [];
   for (const file of sources) {
     const text = await readFile(file, 'utf8');
-    for (const [, target] of text.matchAll(/\]\(([^)#\s]+)[^)]*\)/g)) {
+    const targets = [...text.matchAll(/\]\(<?([^)#\s>]+)[^)]*\)|^\s*\[[^\]]+\]:\s*<?([^#\s>]+)/gm)].map((match) => match[1] ?? match[2]);
+    for (const target of targets) {
       if (/^[a-z]+:/i.test(target)) continue;
       const [top] = path.relative(skillsDirectory, path.resolve(path.dirname(file), target)).split(path.sep);
       if (!userInvoked.has(top)) continue;
