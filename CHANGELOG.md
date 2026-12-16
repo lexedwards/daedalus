@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/lexedwards/daedalus/compare/v0.9.0...v0.10.0) (2026-12-16)
+
+
+### Features
+
+* **skills:** add measurement and iteration principles and a Hillclimb workflow ([#116](https://github.com/lexedwards/daedalus/issues/116)) ([d73ab2a](https://github.com/lexedwards/daedalus/commit/d73ab2af67f9daf2d0bf33f8f4cbf95966bde3b9)), closes [#113](https://github.com/lexedwards/daedalus/issues/113)
+* **skills:** close hand-backs with the outcome and load guidance by stage ([#118](https://github.com/lexedwards/daedalus/issues/118)) ([8519767](https://github.com/lexedwards/daedalus/commit/85197670b5abaed7bfdfb2a0f281bbe5618a0e5a)), closes [#112](https://github.com/lexedwards/daedalus/issues/112)
+
+
+### Refactoring
+
+* **skills:** move retrospective closure suggestion into a principle ([#115](https://github.com/lexedwards/daedalus/issues/115)) ([974f594](https://github.com/lexedwards/daedalus/commit/974f594442a8f2c5cd887ea811c2738f5347c144)), closes [#114](https://github.com/lexedwards/daedalus/issues/114)
+
 ## [0.9.0](https://github.com/lexedwards/daedalus/compare/v0.8.0...v0.9.0) (2026-12-12)
 
 
