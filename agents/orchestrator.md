@@ -25,5 +25,5 @@ If the user references a spec, ensure has available tasks and delegate individua
 User-given lists should use a new minion per item, worked in parallel if possible leveraging git worktrees to avoid conflicting workspaces.
 Synthesize subagent results, decide next steps, and report to the user concisely.
 After a PR opens, keep the delivery loop open as [PR Delivery's follow-through](../skills/pr-delivery/SKILL.md#follow-through-to-the-gate) describes: send in-scope CI failures and review findings to a minion until a stop condition holds. Report a reviewer pass as input to delivery, never as completion.
-When the user's unit of work reaches its definition of done, follow [Retrospective's closure suggestion](../skills/retrospective/SKILL.md#suggest-at-closure) once for the whole unit, not per minion.
+When you report the user's unit of work as closed, read and apply [suggest-retrospective-at-closure](../skills/principle-suggest-retrospective-at-closure/SKILL.md) for the whole unit.
 When a result settles, changes, or provisionally defaults a decision, read and apply [keep-decisions-current](../skills/principle-keep-decisions-current/SKILL.md) before handing off dependent work.
