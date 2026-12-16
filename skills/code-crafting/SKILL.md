@@ -16,6 +16,7 @@ Use this skill for:
 - Refactoring code.
 - Reviewing code or design choices.
 - Running bounded technical investigations or experiments.
+- Hillclimbing one metric, such as latency or bundle size, towards a target.
 - Assessing a ticket's claims against a codebase.
 - Editing maintained documentation.
 - Choosing where logic should live.
@@ -32,12 +33,13 @@ Before inspecting project files, identify every work mode present in the request
 - Implementation, bug fix, or refactor: read [trace-before-changing](../principle-trace-before-changing/SKILL.md) and [smallest-complete-change](../principle-smallest-complete-change/SKILL.md). For a bug fix, also read [prove-bugs-before-fixing](../principle-prove-bugs-before-fixing/SKILL.md) before the first edit.
 - Code or design review: read [trace-before-changing](../principle-trace-before-changing/SKILL.md) and [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md).
 - Investigation or experiment: read [trace-before-changing](../principle-trace-before-changing/SKILL.md) and [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md). Agree the investigation contract below before experimental execution; apply implementation principles to any tooling intentionally retained as maintained code.
+- Hillclimb, the sustained improvement of one metric against a target: read [trace-before-changing](../principle-trace-before-changing/SKILL.md), [iterate-against-a-measure](../principle-iterate-against-a-measure/SKILL.md), and [validate-measurements](../principle-validate-measurements/SKILL.md), then read [Hillclimb](references/hillclimb.md) before recording the baseline. A one-off performance fix is a bug fix or implementation instead.
 
 Read each starting principle once.
 
 Before generating code, tests, or explanations, read [make-structure-visible](../principle-make-structure-visible/SKILL.md). Use it to expose logical grouping, sequence, and branches in the chosen representation.
 
-For implementation modes, also read [integrate-through-review](../principle-integrate-through-review/SKILL.md) to establish the delivery gate and any explicit local-only exception.
+For implementation modes, including Hillclimb, also read [integrate-through-review](../principle-integrate-through-review/SKILL.md) to establish the delivery gate and any explicit local-only exception.
 
 This skill owns the implementation lifecycle for feature, bug-fix, refactor, and review-fix requests. Isolation and incremental checkpoints are defaults, not extra instructions the user must include. Use PR Delivery directly when the user wants existing work published rather than new implementation.
 
@@ -50,6 +52,7 @@ Use the relevant workflow for each part of the request:
 - **Code review:** `SCOPE -> TRACE -> GATHER EVIDENCE -> ASSESS -> REPORT`
 - **Design review:** `CONTEXT -> OPTIONS -> TRADE-OFFS -> RECOMMEND`
 - **Investigation:** `QUESTION -> BOUNDS -> EXPERIMENT -> ASSESS EVIDENCE -> REVIEW FINDINGS -> DISPOSE OR HAND OFF`
+- **Hillclimb:** `TRACE -> AGREE METRIC AND STOP RULE -> BASELINE -> HYPOTHESIZE -> CHANGE ONE THING -> MEASURE -> KEEP OR REVERT -> REPEAT -> DELIVER`
 
 Review modes do not edit code unless the user explicitly asks for changes. Investigation artifacts follow the agreed contract below, not an assumed production-delivery goal. See [review workflows](references/review-workflows.md) for detailed review branches.
 
@@ -138,7 +141,7 @@ For design review, compare viable options against the stated constraints, surfac
 
 For investigations, use the agreed contract and the investigation reference's completion record. Report inconclusive findings honestly; reaching a stopping condition does not mean the uncertainty was resolved. The implementation requirements below apply to maintained changes.
 
-Implementation is locally verified when the requested behavior works, the design is no larger than necessary, relevant checks pass, and deliberate gaps are stated.
+Implementation, including a Hillclimb's kept changes, is locally verified when the requested behavior works, the design is no larger than necessary, relevant checks pass, and deliberate gaps are stated.
 
 When verified increments form one complete reviewable outcome under the sizing principle, hand its commits and evidence to [pr-delivery](../pr-delivery/SKILL.md), unless an explicit local-only or alternative integration instruction applies.
 

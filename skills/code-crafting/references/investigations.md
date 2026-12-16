@@ -8,7 +8,7 @@ Establish a short contract with the user before running experiments. It is the i
 
 - **Question and decision:** what uncertainty must be resolved, and what decision will the evidence support? State whether the investigation tests feasibility (does the candidate work?) or fit (does it suit the intended environment and its obligations? See [Build, Adopt, or Extend](../../principle-smallest-complete-change/SKILL.md#build-adopt-or-extend)).
 - **Bounds:** permitted systems, data, side effects, time or effort budget, and stopping condition. Preserve authorization and safety boundaries even for disposable code.
-- **Evidence:** observations and comparisons needed to support a conclusion, including how to recognize an inconclusive result.
+- **Evidence:** observations and comparisons needed to support a conclusion, including how to recognize an inconclusive result. When the evidence is a measurement, read and apply [validate-measurements](../../principle-validate-measurements/SKILL.md).
 - **Completion:** who reviews the findings, where they are recorded, and what constitutes acceptance. A reviewed report, issue comment, or reference artifact can be the delivery gate without a production merge.
 - **Artifact disposition:** which artifacts will be discarded, retained as non-maintained references, or integrated as maintained tooling. Do not assume all experimental code must be merged or rejected. Confirm changes to this agreement before expanding the work.
 

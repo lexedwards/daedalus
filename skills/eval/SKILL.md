@@ -67,7 +67,8 @@ Read [automate-mechanics](../principle-automate-mechanics/SKILL.md) when prepari
 - Ask for criterion-level assessments with cited evidence, required-outcome failures, and a comparative verdict. Judge actual outcomes, not verbosity, ceremonial compliance, or claimed skill use.
 - Read every output and compare it with the judge's assessment. Inspect scoped transcripts to explain routing, discovery, tool use, and interactions; opening a file alone does not prove its guidance helped.
 - Investigate disagreements against concrete evidence. Judge consensus is not proof. Record unresolved ambiguity and do not force a winner.
-- Compare paired results and repetitions. Report tradeoffs and variability; do not claim statistical confidence from a small pilot or generalise beyond the represented environments and models.
+- Before comparing measured values, such as pass rates, time, tokens, or cost, read and apply [validate-measurements](../principle-validate-measurements/SKILL.md).
+- Compare paired results and repetitions. Report tradeoffs; do not claim statistical confidence from a small pilot or generalise beyond the represented environments and models.
 
 ### 7. Report and recommend
 
