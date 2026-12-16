@@ -39,7 +39,7 @@ Read each starting principle once.
 
 Before generating code, tests, or explanations, read [make-structure-visible](../principle-make-structure-visible/SKILL.md). Use it to expose logical grouping, sequence, and branches in the chosen representation.
 
-For implementation modes, also read [integrate-through-review](../principle-integrate-through-review/SKILL.md) to establish the delivery gate and any explicit local-only exception.
+For implementation modes, including Hillclimb, also read [integrate-through-review](../principle-integrate-through-review/SKILL.md) to establish the delivery gate and any explicit local-only exception.
 
 This skill owns the implementation lifecycle for feature, bug-fix, refactor, and review-fix requests. Isolation and incremental checkpoints are defaults, not extra instructions the user must include. Use PR Delivery directly when the user wants existing work published rather than new implementation.
 
@@ -141,7 +141,7 @@ For design review, compare viable options against the stated constraints, surfac
 
 For investigations, use the agreed contract and the investigation reference's completion record. Report inconclusive findings honestly; reaching a stopping condition does not mean the uncertainty was resolved. The implementation requirements below apply to maintained changes.
 
-Implementation is locally verified when the requested behavior works, the design is no larger than necessary, relevant checks pass, and deliberate gaps are stated.
+Implementation, including a Hillclimb's kept changes, is locally verified when the requested behavior works, the design is no larger than necessary, relevant checks pass, and deliberate gaps are stated.
 
 When verified increments form one complete reviewable outcome under the sizing principle, hand its commits and evidence to [pr-delivery](../pr-delivery/SKILL.md), unless an explicit local-only or alternative integration instruction applies.
 

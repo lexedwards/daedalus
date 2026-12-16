@@ -6,14 +6,14 @@ Use Hillclimb for sustained improvement of one metric against a target. A one-of
 
 ## Hypotheses
 
-- Ground each hypothesis in the traced architecture ([trace-before-changing](../../principle-trace-before-changing/SKILL.md)) and in a run's evidence of what limits the metric.
+- Ground each hypothesis in the traced architecture ([trace-before-changing](../../principle-trace-before-changing/SKILL.md)).
 - For performance metrics, try the cheaper categories first: do not do the work, do less of it, do it later, do it concurrently, then do it cheaper. The next category is also a plateau response.
 
 ## Gate and Commits
 
-- Use the project's own checks as the regression gate: the tests, type checks, and lint that cover the affected code. Run the gate before the baseline and after each change.
+- Use the project's tests, type checks, and lint that cover the affected code as the regression gate.
 - Make one commit per kept change ([incremental-commits](../../incremental-commits/SKILL.md)). Put the hypothesis and the before and after values in the commit message.
-- Revert a rejected change completely to the last kept commit before the next attempt.
+- Revert a rejected change by restoring the last kept commit.
 - Keep the attempt log outside version control by default, in a task-scoped location ([dispose-owned-resources](../../principle-dispose-owned-resources/SKILL.md)). The commits record the kept changes; the log also records the reverted ones.
 
 ## Parallel Attempts

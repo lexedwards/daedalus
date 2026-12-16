@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Improve one agreed metric through single-change experiments: keep each change that beats the noise and passes the regression gate, and revert the rest in full.
 
-This governs the improvement loop, not whether a measurement can be trusted, where the task ends, or how work is ordered into slices. Measurement validity belongs to [validate-measurements](../principle-validate-measurements/SKILL.md); the definition of done to [agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md); slice order to [sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md).
+This governs the improvement loop, not whether a measurement can be trusted, the task's delivery gate and scope, or how work is ordered into slices. Measurement validity belongs to [validate-measurements](../principle-validate-measurements/SKILL.md); the delivery gate and scope to [agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md), which records the stop rule as an acceptance criterion; slice order to [sequence-verifiable-slices](../principle-sequence-verifiable-slices/SKILL.md).
 
 - Before the first change, agree one metric, the direction that counts as better, and a stop rule. The stop rule pairs a target with an optional minimum number of attempts.
 - Before the first change, record a baseline and a passing regression gate.
