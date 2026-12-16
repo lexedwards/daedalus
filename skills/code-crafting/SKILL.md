@@ -35,7 +35,7 @@ Before inspecting project files, identify every work mode present in the request
 - Investigation or experiment: read [trace-before-changing](../principle-trace-before-changing/SKILL.md) and [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md). Agree the investigation contract below before experimental execution; apply implementation principles to any tooling intentionally retained as maintained code.
 - Hillclimb, the sustained improvement of one metric against a target: read [trace-before-changing](../principle-trace-before-changing/SKILL.md), [iterate-against-a-measure](../principle-iterate-against-a-measure/SKILL.md), and [validate-measurements](../principle-validate-measurements/SKILL.md), then read [Hillclimb](references/hillclimb.md) before recording the baseline. A one-off performance fix is a bug fix or implementation instead.
 
-Read each starting principle once. Read other linked guidance only when the work reaches the step that names it, not at the start; a bounded question may never reach the delivery, disposal, or closure steps.
+Read each starting principle once. Read the guidance named in this section here; read other linked guidance only when the work reaches the step that names it. A bounded question may never reach the delivery, disposal, or closure steps.
 
 Before generating code, tests, or explanations, read [make-structure-visible](../principle-make-structure-visible/SKILL.md). Use it to expose logical grouping, sequence, and branches in the chosen representation.
 
@@ -70,7 +70,7 @@ Before editing or assessing:
 
 Before writing or delegating, read and apply [agree-definition-of-done](../principle-agree-definition-of-done/SKILL.md). Judge each later step and discovery against the recorded definition.
 
-For an investigation, first read [investigation completion](references/investigations.md), apply its delivery principle, and agree the execution contract. For a bounded question with no side effects or retained artifacts, state the question and the stopping point in one line instead. Give intentionally maintained tooling an explicit implementation slice and verification requirements.
+For an investigation, first read [investigation completion](references/investigations.md), apply its delivery principle, and agree the execution contract. For a bounded question that only reads, writes nothing outside a task-scoped scratch location, and retains no artifacts, state the question, the systems it reads, and the stopping point in one line instead. Give intentionally maintained tooling an explicit implementation slice and verification requirements.
 
 Before writing or delegating implementation work, read and apply [isolate-mutable-state](../principle-isolate-mutable-state/SKILL.md). Establish the working environment before editing, not at PR publication time. When you delegate exploration or implementation, name the `minion` agent as the worker instead of a built-in one; it is hidden from subagent lists.
 
@@ -147,9 +147,11 @@ When verified increments form one complete reviewable outcome under the sizing p
 
 Remain the owner of any requested corrections: trace the finding, implement and check the correction, checkpoint it, then resume publication with the updated evidence. Do not restart the whole task at a skill handoff.
 
-Report completion at the agreed delivery gate under the integration principle, checking each criterion of the recorded definition of done. When the work reaches that gate or is abandoned or handed off, read and apply [dispose-owned-resources](../principle-dispose-owned-resources/SKILL.md). Then write the final report under [close-with-the-outcome](../principle-close-with-the-outcome/SKILL.md). When you report closure, also read and apply [suggest-retrospective-at-closure](../principle-suggest-retrospective-at-closure/SKILL.md).
+Report completion at the agreed delivery gate under the integration principle, checking each criterion of the recorded definition of done. When the work reaches that gate or is abandoned or handed off, read and apply [dispose-owned-resources](../principle-dispose-owned-resources/SKILL.md). When you report closure, also read and apply [suggest-retrospective-at-closure](../principle-suggest-retrospective-at-closure/SKILL.md).
 
 Review is done when the scope is answered, findings are evidence-backed, trade-offs or recommendations are clear, and residual uncertainty is explicit.
+
+In every mode, when you hand work back, read and apply [close-with-the-outcome](../principle-close-with-the-outcome/SKILL.md).
 
 Use only the fields that apply:
 
