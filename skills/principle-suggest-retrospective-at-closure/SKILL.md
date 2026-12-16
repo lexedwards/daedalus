@@ -13,6 +13,7 @@ This governs when to offer a retrospective and where an accepted one runs, not w
 - Suggest it only at verified closure: the unit of work reached its recorded definition of done, with evidence for each criterion.
 - Do not suggest it at pauses, blocked steps, or partial handoffs.
 - Suggest it at most once for each unit of work. Do not repeat it after the user declines or ignores it.
+- Make the suggestion part of the final report, as [close-with-the-outcome](../principle-close-with-the-outcome/SKILL.md) describes.
 - Only the agent that reports to the user suggests it. A delegated worker reports closure to its delegator and does not suggest it. A coordinator suggests it once for the whole unit, not once for each worker.
 - If the user accepts, run the retrospective in a separate session, so improvement work does not mix with delivery:
   1. Where the harness supports it, start a fresh or background session. Give it the closed session's identifier or transcript as its source, and an explicit request to run the `retrospective` skill on that source.
