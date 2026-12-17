@@ -1,6 +1,6 @@
 {
   "name": "daedalus",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Skills, agents, and practices for deliberate AI-assisted engineering",
   "repository": "https://github.com/lexedwards/daedalus"
 }
