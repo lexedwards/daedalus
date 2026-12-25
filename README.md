@@ -71,7 +71,11 @@ Use retrospective to review this finished session for durable local or global im
 
 [Retrospective](skills/retrospective/SKILL.md) runs only on explicit request or acceptance after work has ended, including an explicit stop or handoff. Code Crafting and the orchestrator suggest it once when work reaches its definition of done, under [Suggest a Retrospective at Closure](skills/principle-suggest-retrospective-at-closure/SKILL.md), and it runs in a separate session that refers to the closed one. It proposes local agent-environment improvements and sanitized Daedalus feature requests, with approval required before edits or publication.
 
-For coordinated work, select the `orchestrator` agent in OpenCode, or start Copilot with `copilot --agent orchestrator`. Some specialist agents specify models that must be available in your host.
+For coordinated work, select the `orchestrator` agent in OpenCode, or start Copilot with `copilot --agent orchestrator`.
+
+### Models by role
+
+Daedalus does not choose models for you. To say which ones you prefer, ask an agent to use `setup-models`. It lists the models your host offers, asks which suit each kind of work, and saves your answers as a `model-preferences` skill for this machine or the current repository. Agents then use those choices when they delegate. Without them, your host decides as usual.
 
 ### Delivery method
 
