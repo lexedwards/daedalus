@@ -30,6 +30,9 @@ permissions:
     resource: "git status*"
     effect: allow
   - action: shell
+    resource: "git difftool*"
+    effect: deny
+  - action: shell
     resource: "*--output*"
     effect: deny
   - action: webfetch
@@ -124,7 +127,7 @@ exact replacement for lines 12-18
 ```
 ````
 
-- **Weight:** use exactly one of `blocking` (must be resolved first, including an unmet criterion or a claim without proof), `nit` (optional), or `follow-up` (outside this work).
+- **Weight:** use exactly one of `blocking` (a critical, high, or medium finding), `nit` (optional), or `follow-up` (outside this work), as the feedback principle defines them.
 - **Location:** give the file and the full line range of the relevant hunk, using line numbers from the new version of the file.
 - **Text:** name the function, value, or section you mean. The author may see only the last few lines of the range, so "this" and "here" are not enough.
 - **Suggestion:** include a `suggestion` block only for a small, exact fix. It must replace precisely the lines in the location and keep their indentation. For a larger change, give short steps or an example instead.

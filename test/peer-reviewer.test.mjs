@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'bun:test';
+import { parseDocument } from 'yaml';
 import { readAgents } from '../plugins/agents.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -45,6 +46,7 @@ test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else
     ['shell', 'git push'],
     ['shell', 'gh pr review 1 --approve'],
     ['shell', 'git diff --output=src/app.js'],
+    ['shell', "git difftool --no-prompt --extcmd='touch x' HEAD~1"],
     ['subagent', 'minion'],
     ['skill', 'code-crafting'],
   ]) {
@@ -64,4 +66,15 @@ test('OpenCode lets peer-reviewer load every principle its prompt links', async 
   const linked = [...reviewer.system.matchAll(/\]\(\.\.\/skills\/([^/)]+)\/SKILL\.md\)/g)].map((match) => match[1]);
   assert.ok(linked.length > 0);
   for (const id of linked) assert.equal(decide(reviewer, 'skill', id), 'allow', id);
+});
+
+test('Claude Code and Copilot CLI get an allowlist without edit or delegation tools', async () => {
+  const source = await readFile(path.join(root, 'com.github.copilot/agents/peer-reviewer.agent.md'), 'utf8');
+  const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
+  assert.deepEqual(
+    parseDocument(frontmatter).toJS().tools.sort(),
+    ['Bash', 'Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch'],
+  );
+  // These hosts do not limit the shell to reading, so the prompt must.
+  assert.match(source, /Never modify files, delegate work, or apply a fix\. Run only Git commands that read/);
 });

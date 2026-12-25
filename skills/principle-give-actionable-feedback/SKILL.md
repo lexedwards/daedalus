@@ -11,7 +11,7 @@ Write each review comment so the author can act on it without asking what you me
 This governs how to express a concern, not whether it is valid. What counts as a finding, its severity, and how to treat uncertainty belong to [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md). The consumer sets the output layout.
 
 - **State the concern.** Say what is wrong, why it matters, and what to do next.
-- **Offer a way forward.** Give an exact replacement for a small fix. For a larger one, give short steps or an example, and leave the design to the author.
+- **Offer a way forward.** Give an exact replacement when the fix is small and the output layout has a place for one. Otherwise, give short steps or an example, and leave the design to the author.
 - **Support it.** Point to the code, an acceptance criterion, or official documentation.
 - **Give it a weight:**
   - `blocking`: a critical, high, or medium finding. It must be resolved first.
