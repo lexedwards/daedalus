@@ -73,6 +73,10 @@ Use retrospective to review this finished session for durable local or global im
 
 For coordinated work, select the `orchestrator` agent in OpenCode, or start Copilot with `copilot --agent orchestrator`. Some specialist agents specify models that must be available in your host.
 
+### Models by role
+
+Daedalus does not choose models for you. To say which ones you prefer, ask an agent to use `setup-models`. It lists the models your host offers, asks which suit each kind of work, and saves your answers as a `model-preferences` skill for this machine or the current repository. Agents then use those choices when they delegate. Without them, your host decides as usual.
+
 ### Delivery method
 
 [Public work, public tracking](skills/principle-public-work-public-tracking/SKILL.md) guides requirements and task placement: prefer GitHub Issues and milestones for public GitHub repositories, respect established trackers unless explicitly directed to change, and keep sensitive work private until safe to disclose.

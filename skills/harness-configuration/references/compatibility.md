@@ -140,6 +140,18 @@ For an agent that needs only a few tools, prefer an allowlist to a denylist. In 
 tools: [Read, Grep, Glob, WebFetch, WebSearch]
 ```
 
+### Choose a model per delegation
+
+Verified: 2026-12-25 for OpenCode 2.5.1 and Claude Code 2.1.355, from the delegation tool each one gives its agents. Copilot CLI is documented only. Codex, Cursor, and Pi not assessed.
+
+| Harness | Model for one subagent call | Effort for one subagent call |
+| --- | --- | --- |
+| [OpenCode V2](opencode-v2.md) | `model` argument, `provider/model` | Yes, as a `#variant` suffix on the model |
+| [Claude Code](claude-code.md#agent-precedence-and-exceptions) | `model` argument, family aliases such as `sonnet`; the host picks the version | `effort` argument |
+| [Copilot CLI](github-copilot-cli.md#agent-identity-priority-and-conflicts) | Per-call model, unless the definition sets `modelPolicy: required` | Per-call effort |
+
+Both tested tools limit when an agent may choose for itself: OpenCode's `model`, and Claude Code's `effort` or a costlier `model`, need the user's direction. A stored preference must therefore say that it is the user's direction.
+
 ### Display name differs from identity
 
 For `release/SKILL.md` with `name: Publish Release`, OpenCode invokes ID `release` and displays the label. Pi uses `Publish Release` as the name and warns about invalid portable characters. Cursor requires a matching portable name according to its documentation. Preserve matching kebab-case identifiers and separate UI labels only where supported.
