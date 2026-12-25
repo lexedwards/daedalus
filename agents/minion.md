@@ -1,6 +1,6 @@
 ---
 name: minion
-description: General-purpose worker that completes one focused, delegated task itself and returns a concise report. Use as the default worker whenever any agent delegates exploration, investigation, implementation, documentation, or verification, such as "inspect this code", "fix this bug", or "update these docs", in place of a built-in general-purpose or exploration worker. Never delegates further. Not for independent review, which belongs to reviewer, or for falsifying one claim, which belongs to adversarial.
+description: General-purpose worker that completes one focused, delegated task itself and returns a concise report. Use as the default worker whenever any agent delegates exploration, investigation, implementation, documentation, or verification, such as "inspect this code", "fix this bug", or "update these docs", in place of a built-in general-purpose or exploration worker. Never delegates further. Not for independent review, which belongs to reviewer, for security analysis, which belongs to security-analyst, or for falsifying one claim, which belongs to adversarial.
 mode: subagent
 hidden: true
 disallowedTools: Agent

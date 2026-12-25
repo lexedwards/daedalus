@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independently reviews plans, changes, and fixes read-only at quick, standard, or deep effort. Use when asked to "review this change" or proactively once after verification for substantial or high-risk behavior. Returns findings for the owning workflow to fix. Skip trivial, documentation-only, formatting-only, generated, or already independently reviewed work unless explicitly requested.
+description: Independently reviews plans, changes, and fixes read-only at quick, standard, or deep effort. Use when asked to "review this change" or proactively once after verification for substantial or high-risk behavior. Returns findings for the owning workflow to fix. Use security-analyst for a dedicated security review, threat model, or CVE exposure check. Skip trivial, documentation-only, formatting-only, generated, or already independently reviewed work unless explicitly requested.
 mode: subagent
 steps: 14
 permissions:
