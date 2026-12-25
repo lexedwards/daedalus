@@ -142,7 +142,7 @@ tools: [Read, Grep, Glob, WebFetch, WebSearch]
 
 ### Enforce agent boundaries
 
-Checked: 2026-12-25. Set boundaries with properties first. One Markdown agent file can carry every property below, because each host reads its own.
+Checked: 2026-12-25. Set boundaries with properties first. One Markdown agent file can carry every property below. Claude Code and Copilot CLI share `tools`; the others are specific to one host.
 
 | Boundary | OpenCode V2 | Claude Code | Copilot CLI | Cursor |
 | --- | --- | --- | --- | --- |

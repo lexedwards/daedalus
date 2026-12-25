@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'bun:test';
+import { Agent } from '@opencode/plugin';
 import { parseDocument } from 'yaml';
 import { readAgents } from '../plugins/agents.mjs';
 
@@ -66,6 +67,19 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and consu
   ]) {
     assert.equal(decide(reviewer, action, resource), 'allow', `${action} ${resource}`);
   }
+});
+
+test('OpenCode allows peer-reviewer exactly these commands and agents', async () => {
+  const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
+  const own = reviewer.permissions.slice(Agent.Info.default('peer-reviewer').permissions.length);
+  const allowed = (action) => own.filter((rule) => rule.action === action && rule.effect !== 'deny').map((rule) => rule.resource).sort();
+  assert.deepEqual(allowed('shell'), [
+    'gh issue view*', 'gh pr checks*', 'gh pr diff*', 'gh pr view*',
+    'git blame*', 'git diff*', 'git log*', 'git ls-files*', 'git ls-tree*', 'git rev-parse*', 'git show*', 'git status*',
+  ]);
+  assert.deepEqual(allowed('subagent'), ['adversarial', 'security-analyst']);
+  assert.deepEqual(own.filter((rule) => rule.action === '*'), [{ action: '*', resource: '*', effect: 'deny' }]);
+  assert.equal(decide(reviewer, 'read', 'config/.env'), 'deny');
 });
 
 test('OpenCode lets peer-reviewer load every principle its prompt links', async () => {
