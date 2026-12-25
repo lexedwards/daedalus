@@ -40,7 +40,7 @@ test('OpenCode registers security-analyst read-only, without shell or delegation
   }
 });
 
-test('OpenCode keeps security-analyst out of environment files', async () => {
+test('OpenCode denies security-analyst direct reads of environment files', async () => {
   const [analyst] = await readAgents(undefined, ['security-analyst']);
   assert.equal(Agent.Info.default('example').permissions.some((rule) => rule.resource === '*.env'), true);
   assert.equal(decide(analyst, 'read', 'config/.env'), 'deny');
@@ -55,11 +55,15 @@ test('OpenCode lets security-analyst load every principle its prompt links', asy
   for (const id of linked) assert.equal(decide(analyst, 'skill', id), 'allow', id);
 });
 
-test('Claude Code removes the edit, shell, and delegation tools, and every other host gets the prompt rule', async () => {
-  const source = await readFile(new URL('../agents/security-analyst.md', import.meta.url), 'utf8');
-  const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
-  const fields = parseDocument(frontmatter).toJS();
-  assert.deepEqual(fields.disallowedTools.split(', ').sort(), ['Agent', 'Bash', 'Edit', 'NotebookEdit', 'Write']);
-  assert.equal(fields.tools, undefined, 'tools is an exclusive allowlist in Claude Code and Copilot CLI');
-  assert.match(source, /Never modify files, run commands, or delegate work\./);
+test('Claude Code and Copilot CLI get an exclusive allowlist of read, search, and web tools', async () => {
+  for (const file of ['../agents/security-analyst.md', '../com.github.copilot/agents/security-analyst.agent.md']) {
+    const source = await readFile(new URL(file, import.meta.url), 'utf8');
+    const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
+    assert.deepEqual(
+      parseDocument(frontmatter).toJS().tools.split(', ').sort(),
+      ['Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch'],
+    );
+    // Hosts that ignore the allowlist rely on this rule.
+    assert.match(source, /Never modify files, run commands, or delegate work\./);
+  }
 });
