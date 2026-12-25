@@ -37,7 +37,7 @@ test('no shipped agent or skill still selects the reviewer agent', async () => {
   }
 });
 
-test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else', async () => {
+test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and consult two specialists', async () => {
   const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
   assert.equal(reviewer.mode, 'subagent');
   assert.equal(reviewer.model, undefined);
@@ -48,6 +48,8 @@ test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else
     ['shell', 'git diff --output=src/app.js'],
     ['shell', "git difftool --no-prompt --extcmd='touch x' HEAD~1"],
     ['shell', 'git show HEAD:a.js > src/app.js'],
+    ['shell', 'gh pr merge 1'],
+    ['shell', 'gh issue edit 1'],
     ['subagent', 'minion'],
     ['skill', 'code-crafting'],
   ]) {
@@ -57,6 +59,10 @@ test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else
     ['read', 'src/app.js'],
     ['shell', 'git diff main...HEAD'],
     ['shell', 'git show HEAD:README.md'],
+    ['shell', 'gh pr view 1 --comments'],
+    ['shell', 'gh issue view 1'],
+    ['subagent', 'security-analyst'],
+    ['subagent', 'adversarial'],
   ]) {
     assert.equal(decide(reviewer, action, resource), 'allow', `${action} ${resource}`);
   }
@@ -69,13 +75,10 @@ test('OpenCode lets peer-reviewer load every principle its prompt links', async 
   for (const id of linked) assert.equal(decide(reviewer, 'skill', id), 'allow', id);
 });
 
-test('Claude Code and Copilot CLI get an allowlist without edit or delegation tools', async () => {
+test('Claude Code, Copilot CLI, and Cursor get their own read-only properties', async () => {
   const source = await readFile(path.join(root, 'com.github.copilot/agents/peer-reviewer.agent.md'), 'utf8');
   const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
-  assert.deepEqual(
-    parseDocument(frontmatter).toJS().tools.sort(),
-    ['Bash', 'Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch'],
-  );
-  // These hosts do not limit the shell to reading, so the prompt must.
-  assert.match(source, /Never modify files, delegate work, or apply a fix\. Run only Git commands that read/);
+  const fields = parseDocument(frontmatter).toJS();
+  assert.deepEqual(fields.tools.sort(), ['Agent', 'Bash', 'Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch']);
+  assert.equal(fields.readonly, true);
 });

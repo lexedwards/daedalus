@@ -75,6 +75,14 @@ For coordinated work, select the `orchestrator` agent in OpenCode, or start Copi
 
 Independent review goes to the `peer-reviewer` agent, which replaces `reviewer`. If you override `reviewer` in your own configuration, rename that override to `peer-reviewer`; the old name no longer affects the bundled agent.
 
+`peer-reviewer` can ask `security-analyst` and `adversarial` for help. OpenCode blocks agents from launching agents by default. To allow it, set this in your `opencode.jsonc`; otherwise the review names the specialist pass that is still needed.
+
+```jsonc
+{
+  "experimental": { "subagent_depth": 2 }
+}
+```
+
 ### Models by role
 
 Daedalus does not choose models for you. To say which ones you prefer, ask an agent to use `setup-models`. It lists the models your host offers, asks which suit each kind of work, and saves your answers as a `model-preferences` skill for this machine or the current repository. Agents then use those choices when they delegate. Without them, your host decides as usual.

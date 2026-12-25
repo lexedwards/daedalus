@@ -59,7 +59,7 @@ test('registers bundled agents with prompts, settings, and ordered permissions, 
   for (const [id, agent] of registered) {
     assert.equal(agent.model, undefined, `${id} must not pin a model`);
   }
-  assert.equal(reviewer.steps, 24);
+  assert.equal(reviewer.steps, 40);
   assert.equal(reviewer.mode, 'subagent');
   assert.deepEqual(reviewer.permissions[Agent.Info.default('peer-reviewer').permissions.length], {
     action: '*', resource: '*', effect: 'deny',
@@ -83,12 +83,12 @@ test('gates adversarial mutation edits and checks on approval without granting d
   const registered = new Map();
   await plugin.setup({ session: sessionContext(), skill: { async transform() {} }, agent: agentContext(registered) });
   const hunter = registered.get('adversarial');
-  for (const action of ['edit', 'shell']) {
-    assert.deepEqual(hunter.permissions.filter((rule) => rule.action === action), [
+  for (const action of ['external_directory', 'edit', 'shell']) {
+    assert.deepEqual(hunter.permissions.slice(Agent.Info.default('adversarial').permissions.length).filter((rule) => rule.action === action), [
       { action, resource: '*', effect: 'ask' },
     ]);
   }
-  assert.deepEqual(hunter.permissions.slice(Agent.Info.default('adversarial').permissions.length, -2), [
+  assert.deepEqual(hunter.permissions.slice(Agent.Info.default('adversarial').permissions.length, -3), [
     { action: '*', resource: '*', effect: 'deny' },
     ...['read', 'glob', 'grep', 'webfetch', 'websearch'].map((action) => ({
       action, resource: '*', effect: 'allow',
