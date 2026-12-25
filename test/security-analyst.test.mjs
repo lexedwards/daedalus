@@ -60,7 +60,7 @@ test('Claude Code and Copilot CLI get an exclusive allowlist of read, search, an
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
     const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
     assert.deepEqual(
-      parseDocument(frontmatter).toJS().tools.split(', ').sort(),
+      parseDocument(frontmatter).toJS().tools.sort(),
       ['Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch'],
     );
     // Hosts that ignore the allowlist rely on this rule.

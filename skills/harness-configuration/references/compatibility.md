@@ -137,7 +137,7 @@ Claude silently ignores unknown fields, including `permissions`. Native OpenCode
 For an agent that needs only a few tools, prefer an allowlist to a denylist. In Claude Code 2.1.355, an agent with only `disallowedTools` kept connected MCP tools that could write to other services, and did not get `Grep` or `Glob`. The line below gave it exactly these five tools (observed 2026-12-25). Copilot documents the same names as aliases; that its CLI applies them to plugin agents is unverified.
 
 ```yaml
-tools: Read, Grep, Glob, WebFetch, WebSearch
+tools: [Read, Grep, Glob, WebFetch, WebSearch]
 ```
 
 ### Display name differs from identity

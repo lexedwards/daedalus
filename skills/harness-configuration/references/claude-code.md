@@ -96,7 +96,7 @@ Verified: 2026-12-12. Evidence: documented in [subagents][agents] and [plugin co
 
 - Subagents launch through the `Agent` tool, renamed from `Task` in v2.1.63. `Task` still works as an alias in settings and agent definitions.
 - By default a subagent can launch its own subagents, up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`).
-- To stop one agent launching subagents, add `Agent` to `disallowedTools`, or omit it from `tools`. Prefer `disallowedTools: Agent` in shared files: an authored `tools` list is an exclusive allowlist with Claude tool names, which other harnesses read differently.
+- To stop one agent launching subagents, add `Agent` to `disallowedTools`, or omit it from `tools`. In shared files, prefer `disallowedTools: Agent` for an agent that needs most tools. For one that needs only a few, use a `tools` allowlist; see [compatibility](compatibility.md#block-subagent-launch).
 - Plugin agents honor `disallowedTools`. Settings `permissions.deny` rules such as `Agent(name)` stop launching a named agent for the whole session, not tool use inside one agent.
 
 [skills]: https://code.claude.com/docs/en/skills.md
