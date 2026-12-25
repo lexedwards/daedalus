@@ -149,7 +149,7 @@ Verified: 2026-12-25 for OpenCode 2.5.1 and Claude Code 2.1.355, from the delega
 | [OpenCode V2](opencode-v2.md) | `model` argument, `provider/model` | Yes, as a `#variant` suffix on the model |
 | [Claude Code](claude-code.md#agent-precedence-and-exceptions) | `model` argument, family aliases such as `sonnet`; the host picks the version | `effort` argument, seen in the tool but not covered in the linked reference |
 | [Copilot CLI](github-copilot-cli.md#agent-identity-priority-and-conflicts) | Per-call model, unless the definition sets `modelPolicy: required` | Per-call effort |
-| [Codex](codex.md) | Explicit value when spawning | Not assessed |
+| [Codex](codex.md) | Explicit spawn value, unless the custom agent file sets `model` | Explicit spawn value, unless the custom agent file sets `model_reasoning_effort` |
 
 Both tested tools limit when an agent may choose for itself: OpenCode's `model`, and Claude Code's `effort` or a costlier `model`, need the user's direction. A stored preference must therefore say that it is the user's direction.
 
