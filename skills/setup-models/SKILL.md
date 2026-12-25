@@ -28,7 +28,7 @@ Use [harness-configuration](../harness-configuration/SKILL.md) to check three th
 ## 2. Read the current state
 
 1. List the models and efforts this host offers now, using what it exposes: its delegation tool, model list, or command line. If it exposes none, ask the user which models they have. Never fill the list from memory.
-2. Read any `model-preferences` skill at the chosen location. It belongs to this workflow only if it has the marker line from the [template](references/template.md). If the marker is missing, stop and ask; never overwrite it.
+2. Read any `model-preferences` skill at the chosen location, and at the place any link would go. It belongs to this workflow only if it has the marker line from the [template](references/template.md). If the marker is missing, stop and ask; never overwrite it.
 
 When preferences exist, start from them and ask only about:
 
