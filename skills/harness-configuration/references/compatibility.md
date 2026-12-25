@@ -54,7 +54,7 @@ Unknown-field behavior is format-specific. A harness can ignore skill frontmatte
 | Intent | Harness-specific controls | Conflict |
 | --- | --- | --- |
 | Read-only agent | OpenCode ordered `permissions`; Codex `sandbox_mode`; Claude `tools`/`disallowedTools` and permission mode; Cursor `readonly`; Copilot `tools`; Pi example `tools` | Different scope and enforcement; allowing shell execution can retain writes even without edit tools |
-| No subagent launch | OpenCode `permissions` deny on `subagent`; Claude `disallowedTools: Agent`; Copilot `tools` allowlist without `agent`; Cursor none in the agent file | Copilot's only control is an allowlist that conflicts with Claude `tools`; see [Block subagent launch](#block-subagent-launch) |
+| No subagent launch | OpenCode `permissions` deny on `subagent`; Claude `disallowedTools: Agent`; Copilot `tools` allowlist without `agent`; Cursor none in the agent file | Copilot's only control is an allowlist, which Claude also reads as `tools`; see [Block subagent launch](#block-subagent-launch) |
 | Background agent | Claude `background`; Cursor `is_background`; Pi extension dispatch mode; OpenCode subagent call mode | A copied spelling can lose the intended behavior |
 | Tool selection | Claude/Copilot/Pi agent `tools`; OpenCode `permissions`; Codex session settings | Names and empty-list meaning differ |
 | Model choice | OpenCode `provider/model#variant`; Codex model plus `model_reasoning_effort`; Claude ID/alias plus `effort`; Cursor bracket options; Copilot `models`/`modelPolicy`/`reasoningEffort`; Pi child CLI model | Similar `model` fields have different syntax, override order, and fallback |
@@ -129,10 +129,16 @@ permissions:
 | --- | --- | --- |
 | [OpenCode V2](opencode-v2.md) | `permissions` deny on `subagent` | Yes, documented |
 | [Claude Code](claude-code.md#block-subagent-launch) | `disallowedTools: Agent`, honored in plugin agents | Yes, documented |
-| [Copilot CLI](github-copilot-cli.md#block-subagent-launch) | None; a `tools` allowlist would conflict with Claude `tools` | No; prompt rule only |
+| [Copilot CLI](github-copilot-cli.md#block-subagent-launch) | None; a `tools` allowlist would also remove every tool it does not name, in Claude too | No; prompt rule only |
 | [Cursor](cursor.md#block-subagent-launch) | None; no agent field exists | No; prompt rule only |
 
 Claude silently ignores unknown fields, including `permissions`. Native OpenCode, Copilot, and Cursor handling of the unknown key is unverified; a plugin loader that copies only known fields, as this repository's OpenCode adapter does, avoids the question for OpenCode. Keep a prompt rule against delegation as the fallback for hosts that enforce nothing.
+
+For an agent that needs only a few tools, prefer an allowlist to a denylist. In Claude Code 2.1.355, an agent with only `disallowedTools` kept connected MCP tools that could write to other services, and did not get `Grep` or `Glob`. The line below gave it exactly these five tools (observed 2026-12-25). Copilot documents the same names as aliases; that its CLI applies them to plugin agents is unverified.
+
+```yaml
+tools: [Read, Grep, Glob, WebFetch, WebSearch]
+```
 
 ### Display name differs from identity
 
