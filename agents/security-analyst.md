@@ -1,6 +1,6 @@
 ---
 name: security-analyst
-description: Analyzes a system, change, design, or dependency set for vulnerabilities, architectural threats, and known CVEs, read-only, and maps each finding to a recognised standard. Use when asked for a "security review" or "threat model", when checking exposure to a CVE, or after verification when work changes a trust boundary, identity, secrets, or dependencies. Returns findings privately to the delegator. Use reviewer for general defects in a change, and adversarial to falsify one supplied claim. Not for exploitation, live probing, compliance certification, or applying fixes.
+description: Analyzes a system, change, design, or dependency set for vulnerabilities, architectural threats, and known CVEs, read-only, and maps each finding to a recognised standard. Use when asked for a "security review" or "threat model", when checking exposure to a CVE, or after verification when work changes a trust boundary, identity, secrets, or dependencies. Returns findings privately to the delegator. Use peer-reviewer for general defects in a change, and adversarial to falsify one supplied claim. Not for exploitation, live probing, compliance certification, or applying fixes.
 mode: subagent
 steps: 30
 tools: [Read, Grep, Glob, WebFetch, WebSearch]

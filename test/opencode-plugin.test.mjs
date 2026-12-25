@@ -54,14 +54,14 @@ test('registers bundled agents with prompts, settings, and ordered permissions, 
     agent: agentContext(registered),
   });
   assert.deepEqual([...registered.keys()].sort(), await agentsOnDisk());
-  const reviewer = registered.get('reviewer');
-  assert.match(reviewer.system, /# Independent Coding Reviewer/);
+  const reviewer = registered.get('peer-reviewer');
+  assert.match(reviewer.system, /# Peer Reviewer/);
   for (const [id, agent] of registered) {
     assert.equal(agent.model, undefined, `${id} must not pin a model`);
   }
-  assert.equal(reviewer.steps, 14);
+  assert.equal(reviewer.steps, 24);
   assert.equal(reviewer.mode, 'subagent');
-  assert.deepEqual(reviewer.permissions[Agent.Info.default('reviewer').permissions.length], {
+  assert.deepEqual(reviewer.permissions[Agent.Info.default('peer-reviewer').permissions.length], {
     action: '*', resource: '*', effect: 'deny',
   });
   assert.ok(reviewer.permissions.some((rule) => rule.action === 'shell' && rule.resource === 'git diff*'));
@@ -72,10 +72,10 @@ test('registers bundled agents with prompts, settings, and ordered permissions, 
 });
 
 test('preserves existing agents on registration and transform replay', async () => {
-  const existing = { ...Agent.Info.default('reviewer'), system: 'Project-specific reviewer' };
+  const existing = { ...Agent.Info.default('peer-reviewer'), system: 'Project-specific reviewer' };
   const registered = new Map([[existing.id, existing]]);
   await plugin.setup({ session: sessionContext(), skill: { async transform() {} }, agent: agentContext(registered) });
-  assert.equal(registered.get('reviewer'), existing);
+  assert.equal(registered.get('peer-reviewer'), existing);
   assert.equal(registered.size, (await agentsOnDisk()).length);
 });
 

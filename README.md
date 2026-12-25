@@ -73,6 +73,8 @@ Use retrospective to review this finished session for durable local or global im
 
 For coordinated work, select the `orchestrator` agent in OpenCode, or start Copilot with `copilot --agent orchestrator`.
 
+Independent review goes to the `peer-reviewer` agent, which replaces `reviewer`. If you override `reviewer` in your own configuration, rename that override to `peer-reviewer`; the old name no longer affects the bundled agent.
+
 ### Models by role
 
 Daedalus does not choose models for you. To say which ones you prefer, ask an agent to use `setup-models`. It lists the models your host offers, asks which suit each kind of work, and saves your answers as a `model-preferences` skill for this machine or the current repository. Agents then use those choices when they delegate. Without them, your host decides as usual.
@@ -100,7 +102,7 @@ Fix [bug], local-only.
 ## What's included
 
 - **[Skills](skills/)** — task-specific workflows for implementation, requirements, planning, technical writing, configuration, and more.
-- **[Agents](agents/)** — an orchestrator and specialists for code review, security analysis, adversarial checks, execution, and commits.
+- **[Agents](agents/)** — an orchestrator and specialists for peer review, security analysis, adversarial checks, execution, and commits.
 - **[Integrations](plugins/)** — an OpenCode V2 plugin and a [Copilot plugin manifest](plugin.json), sharing the same source definitions.
 
 ## Development

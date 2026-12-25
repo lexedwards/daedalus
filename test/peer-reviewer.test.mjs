@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'bun:test';
+import { readAgents } from '../plugins/agents.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+
+const matches = (pattern, value) => new RegExp(
+  `^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')}$`,
+).test(value);
+
+// OpenCode applies the last matching rule.
+function decide(agent, action, resource) {
+  return agent.permissions.findLast((rule) => matches(rule.action, action) && matches(rule.resource, resource))?.effect;
+}
+
+test('peer-reviewer replaces reviewer, with no alias', async () => {
+  const ids = (await readAgents()).map((agent) => agent.id);
+  assert.ok(ids.includes('peer-reviewer'));
+  assert.equal(ids.includes('reviewer'), false);
+  const links = await readdir(path.join(root, 'com.github.copilot/agents'));
+  assert.ok(links.includes('peer-reviewer.agent.md'));
+  assert.equal(links.includes('reviewer.agent.md'), false);
+});
+
+test('no shipped agent or skill still selects the reviewer agent', async () => {
+  for (const directory of ['agents', 'skills']) {
+    const entries = await readdir(path.join(root, directory), { recursive: true, withFileTypes: true });
+    for (const entry of entries.filter((item) => item.isFile() && item.name.endsWith('.md'))) {
+      const file = path.join(entry.parentPath, entry.name);
+      const text = await readFile(file, 'utf8');
+      assert.doesNotMatch(text, /(?<![\w-])reviewer (sub)?agent|(?<![\w/-])`reviewer`|\]\(reviewer\.md|(Use|to|run) reviewer\b/, path.relative(root, file));
+    }
+  }
+});
+
+test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else', async () => {
+  const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
+  assert.equal(reviewer.mode, 'subagent');
+  assert.equal(reviewer.model, undefined);
+  for (const [action, resource] of [
+    ['edit', 'src/app.js'],
+    ['shell', 'git push'],
+    ['shell', 'gh pr review 1 --approve'],
+    ['shell', 'git diff --output=src/app.js'],
+    ['subagent', 'minion'],
+    ['skill', 'code-crafting'],
+  ]) {
+    assert.equal(decide(reviewer, action, resource), 'deny', `${action} ${resource}`);
+  }
+  for (const [action, resource] of [
+    ['read', 'src/app.js'],
+    ['shell', 'git diff main...HEAD'],
+    ['shell', 'git show HEAD:README.md'],
+  ]) {
+    assert.equal(decide(reviewer, action, resource), 'allow', `${action} ${resource}`);
+  }
+});
+
+test('OpenCode lets peer-reviewer load every principle its prompt links', async () => {
+  const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
+  const linked = [...reviewer.system.matchAll(/\]\(\.\.\/skills\/([^/)]+)\/SKILL\.md\)/g)].map((match) => match[1]);
+  assert.ok(linked.length > 0);
+  for (const id of linked) assert.equal(decide(reviewer, 'skill', id), 'allow', id);
+});

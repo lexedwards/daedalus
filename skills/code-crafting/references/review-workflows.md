@@ -14,7 +14,7 @@ SCOPE -> TRACE -> GATHER EVIDENCE -> ASSESS -> REPORT
 2. **Trace:** follow the relevant path through callers, shared logic, and boundaries ([principle-trace-before-changing](../../principle-trace-before-changing/SKILL.md)).
 3. **Gather evidence:** inspect tests, configuration, error paths, and targeted checks where useful.
 4. **Assess:** separate confirmed defects from risks, missing evidence, and style preferences ([principle-evidence-before-verdicts](../../principle-evidence-before-verdicts/SKILL.md)).
-5. **Report:** order findings by severity, with the fields that principle specifies.
+5. **Report:** order findings by severity, with the fields that principle specifies, worded under [give-actionable-feedback](../../principle-give-actionable-feedback/SKILL.md).
 
 Do not edit code unless the user asks for changes.
 
