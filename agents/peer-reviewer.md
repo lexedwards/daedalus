@@ -35,6 +35,9 @@ permissions:
   - action: shell
     resource: "*--output*"
     effect: deny
+  - action: shell
+    resource: "*>*"
+    effect: deny
   - action: webfetch
     resource: "*"
     effect: allow

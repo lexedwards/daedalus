@@ -47,6 +47,7 @@ test('OpenCode lets peer-reviewer read and inspect Git history, and nothing else
     ['shell', 'gh pr review 1 --approve'],
     ['shell', 'git diff --output=src/app.js'],
     ['shell', "git difftool --no-prompt --extcmd='touch x' HEAD~1"],
+    ['shell', 'git show HEAD:a.js > src/app.js'],
     ['subagent', 'minion'],
     ['skill', 'code-crafting'],
   ]) {
