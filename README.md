@@ -77,7 +77,22 @@ Independent review goes to the `peer-reviewer` agent, which replaces `reviewer`.
 
 It returns a report by default. To have it post on the pull request instead, say so, for example "review #12 and post the review on GitHub". The same instruction works for an automation that starts the agent.
 
-The reviewer is read-only. It reads Git history, pull requests, and CI results, and can fetch a missing commit from `origin`. It cannot clone the repository or run its tests, so run those first or let CI do it.
+The reviewer has a full shell, so that it can check out, merge, build, and test work in any toolchain. It is told to use a temporary copy and never to push, merge, or change shared services, but no permission enforces that.
+
+> [!WARNING]
+> Reviewing a pull request can run its author's code with your access. For authors you do not trust, run the review in a sandbox or tell it not to run the code. Monitoring, such as OpenTelemetry export of tool calls, shows misuse after it happens; it does not prevent it.
+
+To restrict it on OpenCode, add rules for `peer-reviewer` in your `opencode.jsonc`. They apply after the bundled ones:
+
+```jsonc
+{
+  "agents": {
+    "peer-reviewer": {
+      "permissions": [{ "action": "shell", "resource": "*", "effect": "ask" }]
+    }
+  }
+}
+```
 
 OpenCode starts the first message to a delegated agent with a line that says another session spawned it. Daedalus removes that line for `peer-reviewer`, `adversarial`, and `security-analyst`, so that they judge only the work.
 
