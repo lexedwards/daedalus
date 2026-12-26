@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0](https://github.com/lexedwards/daedalus/compare/v0.10.0...v1.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agents:** the bundled reviewer agent is now peer-reviewer. Custom reviewer overrides no longer apply to it; rename them to peer-reviewer.
+
+### Features
+
+* **agents:** add a security-analyst agent ([#122](https://github.com/lexedwards/daedalus/issues/122)) ([87d7796](https://github.com/lexedwards/daedalus/commit/87d7796e4148d7560c1eee503659e354b638a542)), closes [#119](https://github.com/lexedwards/daedalus/issues/119)
+* **agents:** replace reviewer with peer-reviewer ([#125](https://github.com/lexedwards/daedalus/issues/125)) ([30d6053](https://github.com/lexedwards/daedalus/commit/30d60530fc7368b6d27b9090716a32d34aa03415)), closes [#120](https://github.com/lexedwards/daedalus/issues/120)
+* **skills:** add setup-models to record model preferences by role ([#123](https://github.com/lexedwards/daedalus/issues/123)) ([4f0fd24](https://github.com/lexedwards/daedalus/commit/4f0fd242f1346c02eae42ae82e0ca003b774c19c)), closes [#121](https://github.com/lexedwards/daedalus/issues/121)
+
 ## [0.10.0](https://github.com/lexedwards/daedalus/compare/v0.9.0...v0.10.0) (2026-12-16)
 
 
