@@ -64,6 +64,7 @@ Location: `agents.<id>` in JSONC or the same fields in Markdown frontmatter. Mar
 | `disabled` | boolean | Enabled unless disabled | Removes definition at this point in config loading |
 | `request.headers` | Map | Absent | Preserved but not yet sent by the V2 runner |
 | `request.body` | JSON body map | Absent | Preserved but not yet sent; use provider/model/variant request settings for active effects |
+| `experimental.subagent_depth` | Integer in root config | `1` | Nesting limit. At `1`, an agent launched by another agent cannot launch its own. Default stated in the published configuration schema and observed in 2.5.1, 2026-12-25 |
 | `default_agent` | string in root config | `build`, then first visible primary-capable fallback | Used only when a session has not selected an agent |
 
 For Markdown agents, put the prompt in the body rather than `system` frontmatter. Do not author legacy top-level `temperature`, `top_p`, `prompt`, `permission`, `tools`, `disable`, or `maxSteps` as native V2 options. Their exact compatibility conversion behavior is outside this inventory; unrecognized fields and invalid types are unverified, not assumed ignored.

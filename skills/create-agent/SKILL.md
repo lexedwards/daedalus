@@ -66,11 +66,11 @@ Grant the least capability the job needs, then make the description, permissions
 
 - Start from denial and allow only the tools the process uses.
 - Gate mutating, external, or destructive actions behind approval, or deny them.
-- Allow delegation to other agents only when coordination is the job.
+- Allow launching other agents only when coordination is the job, or when other agents' expertise improves the result.
 - Check each claim in the description against the permissions: an agent described as read-only cannot hold write access, and a message writer is not a verification or commit workflow.
 - Check that every file the prompt tells the agent to read is permitted and resolves.
 
-Permission syntax, rule order, and inheritance differ by host; see [harness-configuration](../harness-configuration/SKILL.md). Hosts that read the same agent file do not all enforce the same fields. Where a host does not enforce a restriction, the prompt must state it too, so a read-only agent still says it must not edit.
+Enforce boundaries with host properties before prose. Permission syntax, rule order, and inheritance differ by host; use the property table in [harness-configuration](../harness-configuration/references/compatibility.md#enforce-agent-boundaries). Hosts that read the same agent file do not all enforce the same fields. Where a host does not enforce a restriction, the prompt must state it too, so a read-only agent still says it must not edit.
 
 ## Choose the owner
 

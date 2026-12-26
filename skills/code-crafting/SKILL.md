@@ -129,11 +129,13 @@ Before selecting completion checks, read [verify-in-proportion-to-risk](../princ
 - Leave one durable runnable check for non-trivial logic when the repository supports it.
 - Re-read the resulting implementation and tests under [make-structure-visible](../principle-make-structure-visible/SKILL.md).
 
+When the work warrants independent review, delegate it to the `peer-reviewer` agent by name instead of a built-in one. Give it the work itself, such as the pull request, and any context the work does not link to. Leave out your own reasoning.
+
 Read [verification](references/verification.md) for risk-based escalation guidance. For multi-stage automation, use its stateful-workflow checks to exercise consequential handoffs and distinguish static validity from authenticated runtime evidence.
 
 ## Review Evidence
 
-For code review, report findings as [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md) specifies.
+For code review, report findings as [evidence-before-verdicts](../principle-evidence-before-verdicts/SKILL.md) specifies, and word them for the author under [give-actionable-feedback](../principle-give-actionable-feedback/SKILL.md).
 
 For design review, compare viable options against the stated constraints, surface trade-offs, make one recommendation, and identify residual uncertainty. Do not turn a review into an implementation plan unless requested.
 

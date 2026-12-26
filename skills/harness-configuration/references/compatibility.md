@@ -140,6 +140,26 @@ For an agent that needs only a few tools, prefer an allowlist to a denylist. In 
 tools: [Read, Grep, Glob, WebFetch, WebSearch]
 ```
 
+### Enforce agent boundaries
+
+Checked: 2026-12-25. Set boundaries with properties first. One Markdown agent file can carry every property below. Claude Code and Copilot CLI share `tools`; the others are specific to one host.
+
+| Boundary | OpenCode V2 | Claude Code | Copilot CLI | Cursor |
+| --- | --- | --- | --- | --- |
+| No file edits | `permissions`: deny `edit` | `tools` without `Edit`, `Write`, `NotebookEdit` | Same `tools` list, through aliases | `readonly: true` |
+| Read-only shell | `permissions`: deny `shell`, then allow command patterns | None in a plugin agent; include or omit `Bash` | Include or omit `Bash` | `readonly: true` |
+| Launch no agents | `permissions`: deny `subagent` | `tools` without `Agent` | `tools` without `Agent` | None |
+| Launch only named agents | `permissions`: allow `subagent` for each agent ID | None in a subagent; `Agent(name)` limits only a main agent | None found | None |
+| No other connected tools | `permissions`: deny `*` first | `tools` allowlist | `tools` allowlist | Not assessed |
+
+- **OpenCode:** the last matching rule wins, and shell patterns match text. `git diff*` also matches `git difftool`, which can run any command, and an allowed command can still write through a redirect. Deny `git difftool*`, `*--output*`, and `*>*` after the allow rules. A live check in 2.5.1 confirmed that a redirect wrote a file without the last rule and was refused with it.
+- **OpenCode nesting:** an agent launched by another agent cannot launch its own unless the user raises `experimental.subagent_depth` from its default of 1. A plugin agent file cannot set it. Observed in 2.5.1.
+- **Claude Code:** plugin agents ignore `permissionMode` and `hooks`, so an agent with `Bash` has a full shell, subject to the user's own permission settings.
+- **Copilot CLI:** `tools` aliases are documented, but unverified for plugin agents.
+- **Codex:** use `sandbox_mode` in its own TOML agent file; see [Codex](codex.md). **Pi:** its example extension reads `tools`; see [Pi](pi.md).
+
+Where a cell says none, the boundary depends on the prompt or the user's settings. Report it as a limit instead of implying enforcement.
+
 ### Choose a model per delegation
 
 Verified: 2026-12-25 for OpenCode 2.5.1 and Claude Code 2.1.355, from the delegation tool each one gives its agents. Copilot CLI and Codex are documented only. Cursor and Pi not assessed.

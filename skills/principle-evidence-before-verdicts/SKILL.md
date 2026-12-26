@@ -25,7 +25,7 @@ Each finding states:
 - **Location:** file and line, symbol, or precise scope.
 - **Trigger and impact:** the reachable input or state, and what fails under it.
 - **Evidence:** the inspected behavior or check that supports it.
-- **Correction:** the smallest root-cause fix or next investigation, without writing the patch.
+- **Correction:** the smallest root-cause fix or next investigation. Describe it; write an exact replacement only when the fix is small and the consumer's layout has a place for one.
 
 When a defect is suspected but not proven, split by evidence. Partial evidence becomes a low-confidence finding that says what would confirm it. No evidence either way becomes an open question, not a finding.
 

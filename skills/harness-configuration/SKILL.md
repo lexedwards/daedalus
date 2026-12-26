@@ -77,7 +77,7 @@ There is no shared custom-agent schema across all six. These concepts recur, but
 | `tools` | Available agent tools | String list; Claude/Pi and shared Copilot schema also allow comma-separated strings | Inherited/default tool pool | Claude, Copilot, Pi example | No native OpenCode V2 `tools` field. Copilot `[]` disables tools; Pi example `[]` restores defaults; Claude zero resolved tools usually prevents launch |
 | Reasoning effort | Reasoning setting | Model-dependent enum/string | Inherited/resolved | Codex `model_reasoning_effort`; Claude `effort`; Copilot `reasoningEffort`; Cursor model brackets | Different names and accepted levels; Pi example inherits thinking only without an authored model |
 
-These fields say where agent settings go. For what to write in an agent's description, prompt, and permissions, load [create-agent](../create-agent/SKILL.md).
+To choose the properties that enforce a boundary, such as read-only access, see [Enforce agent boundaries](references/compatibility.md#enforce-agent-boundaries). These fields say where agent settings go. For what to write in an agent's description, prompt, and permissions, load [create-agent](../create-agent/SKILL.md).
 
 ### Harness-specific agent controls
 
