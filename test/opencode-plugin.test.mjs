@@ -59,12 +59,12 @@ test('registers bundled agents with prompts, settings, and ordered permissions, 
   for (const [id, agent] of registered) {
     assert.equal(agent.model, undefined, `${id} must not pin a model`);
   }
-  assert.equal(reviewer.steps, 40);
+  assert.equal(reviewer.steps, 80);
   assert.equal(reviewer.mode, 'subagent');
   assert.deepEqual(reviewer.permissions[Agent.Info.default('peer-reviewer').permissions.length], {
     action: '*', resource: '*', effect: 'deny',
   });
-  assert.ok(reviewer.permissions.some((rule) => rule.action === 'shell' && rule.resource === 'git diff*'));
+  assert.ok(reviewer.permissions.some((rule) => rule.action === 'shell' && rule.resource === '*' && rule.effect === 'allow'));
   assert.equal(registered.get('commit').hidden, true);
   assert.equal(registered.get('orchestrator').mode, 'primary');
   assert.equal(registered.get('orchestrator').model, undefined);
