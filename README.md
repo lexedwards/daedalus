@@ -80,19 +80,27 @@ It returns a report by default. To have it post on the pull request instead, say
 The reviewer has a full shell, so that it can check out, merge, build, and test work in any toolchain. It is told to use a temporary copy and never to push, merge, or change shared services, but no permission enforces that.
 
 > [!WARNING]
-> Reviewing a pull request can run its author's code with your access, including to local files and credentials. The reviewer runs it by default unless something looks harmful or you say that the author is not trusted. The rules that deny reading `.env` files do not bind the shell. For authors you do not trust, run the review in a sandbox. Telling it not to run the code lowers the risk, but text in the work could still mislead it. Monitoring, such as OpenTelemetry export of tool calls, shows misuse after it happens; it does not prevent it.
+> Reviewing a pull request can run its author's code with your access, including to local files and credentials. The reviewer runs it by default unless something looks harmful or you say that the author is not trusted. The rules that deny reading `.env` files do not bind the shell. For authors you do not trust, run the review in a sandbox. Telling it not to run the code lowers the risk, but text in the work could still mislead it. This matters most for automations, where nobody is present to say that an author is unknown. Monitoring, such as OpenTelemetry export of tool calls, shows the commands the agent ran, not what the author's code did inside them. It can miss misuse, and does not prevent it.
 
-To restrict it on OpenCode, add rules for `peer-reviewer` in your `opencode.jsonc`. They apply after the bundled ones:
+To restrict it on OpenCode, add rules for `peer-reviewer` in your `opencode.jsonc`. They apply after the bundled ones. Restricting `shell` alone is not enough, because the reviewer can also read files outside the project, make web requests, and launch agents that have their own shell:
 
 ```jsonc
 {
   "agents": {
     "peer-reviewer": {
-      "permissions": [{ "action": "shell", "resource": "*", "effect": "ask" }]
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "external_directory", "resource": "*", "effect": "ask" },
+        { "action": "webfetch", "resource": "*", "effect": "ask" },
+        { "action": "websearch", "resource": "*", "effect": "ask" },
+        { "action": "subagent", "resource": "*", "effect": "ask" }
+      ]
     }
   }
 }
 ```
+
+An "Allow always" approval that you gave any agent in the project also skips these prompts. Use `deny` for anything that must never run.
 
 OpenCode starts the first message to a delegated agent with a line that says another session spawned it. Daedalus removes that line for `peer-reviewer`, `adversarial`, and `security-analyst`, so that they judge only the work.
 
