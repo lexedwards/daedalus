@@ -66,7 +66,7 @@ Grant the least capability the job needs, then make the description, permissions
 
 - Start from denial and allow only the tools the process uses.
 - Gate mutating, external, or destructive actions behind approval, or deny them.
-- Allow launching other agents only when coordination is the job, or when the job needs a named specialist. Where the host can, allow only those agents.
+- Allow launching other agents only when coordination is the job, or when other agents' expertise improves the result.
 - Check each claim in the description against the permissions: an agent described as read-only cannot hold write access, and a message writer is not a verification or commit workflow.
 - Check that every file the prompt tells the agent to read is permitted and resolves.
 

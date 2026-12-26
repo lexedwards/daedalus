@@ -38,7 +38,7 @@ test('no shipped agent or skill still selects the reviewer agent', async () => {
   }
 });
 
-test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and consult two specialists', async () => {
+test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and use any skill or agent', async () => {
   const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
   assert.equal(reviewer.mode, 'subagent');
   assert.equal(reviewer.model, undefined);
@@ -51,8 +51,6 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and consu
     ['shell', 'git show HEAD:a.js > src/app.js'],
     ['shell', 'gh pr merge 1'],
     ['shell', 'gh issue edit 1'],
-    ['subagent', 'minion'],
-    ['skill', 'code-crafting'],
   ]) {
     assert.equal(decide(reviewer, action, resource), 'deny', `${action} ${resource}`);
   }
@@ -64,12 +62,14 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and consu
     ['shell', 'gh issue view 1'],
     ['subagent', 'security-analyst'],
     ['subagent', 'adversarial'],
+    ['subagent', 'any-other-agent'],
+    ['skill', 'any-skill'],
   ]) {
     assert.equal(decide(reviewer, action, resource), 'allow', `${action} ${resource}`);
   }
 });
 
-test('OpenCode allows peer-reviewer exactly these commands and agents', async () => {
+test('OpenCode allows peer-reviewer exactly these shell commands', async () => {
   const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
   const own = reviewer.permissions.slice(Agent.Info.default('peer-reviewer').permissions.length);
   const allowed = (action) => own.filter((rule) => rule.action === action && rule.effect !== 'deny').map((rule) => rule.resource).sort();
@@ -77,22 +77,14 @@ test('OpenCode allows peer-reviewer exactly these commands and agents', async ()
     'gh issue view*', 'gh pr checks*', 'gh pr diff*', 'gh pr view*',
     'git blame*', 'git diff*', 'git log*', 'git ls-files*', 'git ls-tree*', 'git rev-parse*', 'git show*', 'git status*',
   ]);
-  assert.deepEqual(allowed('subagent'), ['adversarial', 'security-analyst']);
   assert.deepEqual(own.filter((rule) => rule.action === '*'), [{ action: '*', resource: '*', effect: 'deny' }]);
   assert.equal(decide(reviewer, 'read', 'config/.env'), 'deny');
-});
-
-test('OpenCode lets peer-reviewer load every principle its prompt links', async () => {
-  const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
-  const linked = [...reviewer.system.matchAll(/\]\(\.\.\/skills\/([^/)]+)\/SKILL\.md\)/g)].map((match) => match[1]);
-  assert.ok(linked.length > 0);
-  for (const id of linked) assert.equal(decide(reviewer, 'skill', id), 'allow', id);
 });
 
 test('Claude Code, Copilot CLI, and Cursor get their own read-only properties', async () => {
   const source = await readFile(path.join(root, 'com.github.copilot/agents/peer-reviewer.agent.md'), 'utf8');
   const [, frontmatter] = /^---\n([\s\S]*?)\n---\n/.exec(source);
   const fields = parseDocument(frontmatter).toJS();
-  assert.deepEqual(fields.tools.sort(), ['Agent', 'Bash', 'Glob', 'Grep', 'Read', 'WebFetch', 'WebSearch']);
+  assert.deepEqual(fields.tools.sort(), ['Agent', 'Bash', 'Glob', 'Grep', 'Read', 'Skill', 'WebFetch', 'WebSearch']);
   assert.equal(fields.readonly, true);
 });
