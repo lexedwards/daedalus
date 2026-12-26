@@ -75,6 +75,8 @@ For coordinated work, select the `orchestrator` agent in OpenCode, or start Copi
 
 Independent review goes to the `peer-reviewer` agent, which replaces `reviewer`. If you override `reviewer` in your own configuration, rename that override to `peer-reviewer`; the old name no longer affects the bundled agent.
 
+It returns a report by default. To have it post on the pull request instead, say so, for example "review #12 and post the review on GitHub". The same instruction works for an automation that starts the agent.
+
 `peer-reviewer` can ask `security-analyst` and `adversarial` for help. OpenCode blocks agents from launching agents by default. To allow it, set this in your `opencode.jsonc`; otherwise the review names the specialist pass that is still needed.
 
 ```jsonc

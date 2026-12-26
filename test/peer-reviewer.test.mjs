@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 const matches = (pattern, value) => new RegExp(
   `^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')}$`,
+  's',
 ).test(value);
 
 // OpenCode applies the last matching rule.
@@ -64,6 +65,8 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and use a
     ['subagent', 'adversarial'],
     ['subagent', 'any-other-agent'],
     ['skill', 'any-skill'],
+    ['external_directory', '/plugin/skills/review-output/references/*'],
+    ['shell', "node /plugin/skills/review-output/scripts/post-review.mjs 7 <<'REVIEW'\n{\"body\":\"x => y\"}\nREVIEW"],
   ]) {
     assert.equal(decide(reviewer, action, resource), 'allow', `${action} ${resource}`);
   }
@@ -76,6 +79,7 @@ test('OpenCode allows peer-reviewer exactly these shell commands', async () => {
   assert.deepEqual(allowed('shell'), [
     'gh issue view*', 'gh pr checks*', 'gh pr diff*', 'gh pr view*',
     'git blame*', 'git diff*', 'git log*', 'git ls-files*', 'git ls-tree*', 'git rev-parse*', 'git show*', 'git status*',
+    'node */review-output/scripts/post-review.mjs*',
   ]);
   assert.deepEqual(own.filter((rule) => rule.action === '*'), [{ action: '*', resource: '*', effect: 'deny' }]);
   assert.equal(decide(reviewer, 'read', 'config/.env'), 'deny');
