@@ -152,13 +152,24 @@ Checked: 2026-12-25. Set boundaries with properties first. One Markdown agent fi
 | Launch only named agents | `permissions`: allow `subagent` for each agent ID | None in a subagent; `Agent(name)` limits only a main agent | None found | None |
 | No other connected tools | `permissions`: deny `*` first | `tools` allowlist | `tools` allowlist | Not assessed |
 
-- **OpenCode:** the last matching rule wins, and shell patterns match text. `git diff*` also matches `git difftool`, which can run any command, and an allowed command can still write through a redirect. Deny `git difftool*`, `*--output*`, and `*>*` after the allow rules. A live check in 2.5.1 confirmed that a redirect wrote a file without the last rule and was refused with it.
+- **OpenCode:** the last matching rule wins, and shell patterns match text. `git diff*` also matches `git difftool`, which can run any command, and an allowed command can still write through a redirect. Deny `git difftool*`, `*--output*`, and `*>*` after the allow rules. `git fetch` can run a program through `--upload-pack` and overwrite a local branch through `<source>:<target>`, so allow one remote and deny options, colons, and quoting. The matcher reads a backslash as `/`. A live check in 2.5.1 confirmed that a redirect wrote a file without the last rule and was refused with it.
 - **OpenCode nesting:** an agent launched by another agent cannot launch its own unless the user raises `experimental.subagent_depth` from its default of 1. A plugin agent file cannot set it. Observed in 2.5.1.
 - **Claude Code:** plugin agents ignore `permissionMode` and `hooks`, so an agent with `Bash` has a full shell, subject to the user's own permission settings.
 - **Copilot CLI:** `tools` aliases are documented, but unverified for plugin agents.
 - **Codex:** use `sandbox_mode` in its own TOML agent file; see [Codex](codex.md). **Pi:** its example extension reads `tools`; see [Pi](pi.md).
 
 Where a cell says none, the boundary depends on the prompt or the user's settings. Report it as a limit instead of implying enforcement.
+
+### Text added to a delegated agent's prompt
+
+Checked: 2026-12-26. OpenCode is from the 2.5.1 source. The others are documented only, and their pages do not give the exact text. An agent that judges work should see the work, not a statement that another agent is waiting for it.
+
+| Harness | Added to the agent's own prompt and the brief | What a plugin can remove |
+| --- | --- | --- |
+| OpenCode V2 | `You are a subagent spawned by another session.` before the first brief, from the subagent tool and from commands that run as a subagent. Follow-ups are unchanged | That line, with `ctx.session.hook("prompt", ...)`, which can edit the text before it is stored |
+| [Claude Code][claude-startup] | Environment details in the system prompt, instruction files, a Git status snapshot, preloaded skills, and a list of other named agents when the agent has `SendMessage` | None of these through a [hook][claude-hooks]: `SubagentStart` only adds context, and `PreToolUse` can change only the brief. The agent file can omit `SendMessage` and set `omitClaudeMd` |
+| [Copilot CLI][copilot-hooks] | `additionalContext` from `subagentStart` hooks, before the first message. Whether the CLI adds text of its own is not documented | No removal documented; `preToolUse` can change tool arguments |
+| [Cursor][cursor-hooks] | Not documented beyond the agent prompt and the brief | No removal documented; `preToolUse` can change tool input |
 
 ### Choose a model per delegation
 
@@ -182,3 +193,7 @@ For `release/SKILL.md` with `name: Publish Release`, OpenCode invokes ID `releas
 Follow `SKILL.md` and [the source registry](sources.md). Recheck both sides of every changed compatibility claim. Label unresolved details unverified instead of extrapolating from another harness, historical issue, schema, or shared specification.
 
 [spec]: https://agentskills.io/specification
+[claude-hooks]: https://code.claude.com/docs/en/hooks
+[claude-startup]: https://code.claude.com/docs/en/sub-agents#what-loads-at-startup
+[copilot-hooks]: https://docs.github.com/en/copilot/reference/hooks-reference
+[cursor-hooks]: https://cursor.com/docs/hooks

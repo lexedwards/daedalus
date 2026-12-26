@@ -2,6 +2,7 @@ import { Plugin } from '@opencode/plugin';
 import { readSkills } from './skills.mjs';
 import { readAgents } from './agents.mjs';
 import { keepActiveTask } from './compaction.mjs';
+import { keepJudgesNeutral } from './neutral-prompt.mjs';
 
 export default Plugin.define({
   id: 'daedalus',
@@ -18,5 +19,6 @@ export default Plugin.define({
       }
     });
     await ctx.session.hook('compaction', keepActiveTask);
+    await ctx.session.hook('prompt', keepJudgesNeutral(ctx.session));
   },
 });

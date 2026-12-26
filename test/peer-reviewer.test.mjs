@@ -9,10 +9,11 @@ import { readAgents } from '../plugins/agents.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
+// Mirrors OpenCode's matcher, which treats a backslash as a slash and a trailing " *" as optional.
 const matches = (pattern, value) => new RegExp(
-  `^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')}$`,
+  `^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*').replaceAll('?', '.').replace(/ \.\*$/, '( .*)?')}$`,
   's',
-).test(value);
+).test(value.replaceAll('\\', '/'));
 
 // OpenCode applies the last matching rule.
 function decide(agent, action, resource) {
@@ -55,6 +56,28 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and use a
     ['shell', 'node ./x.mjs /review-output/scripts/post-review.mjs'],
     ['shell', 'gh pr merge 1'],
     ['shell', 'gh issue edit 1'],
+    ['shell', 'gh api repos/o/r/pulls/1/merge -X PUT'],
+    ['shell', 'git clone https://github.com/o/r'],
+    ['shell', 'bun test'],
+    ['shell', 'git fetch upstream main'],
+    ['shell', 'git fetch https://example.com/r main'],
+    ['shell', 'git fetch --upload-pack=./x origin main'],
+    ['shell', 'git fetch origin --upload-pack=./x main'],
+    ['shell', 'git fetch origin\t--upload-pack=./x main'],
+    ['shell', 'git fetch origin main\t-f'],
+    ['shell', 'git fetch origin \\\n-\\\n-upload-pack=./x main'],
+    ['shell', 'git fetch origin [-]-upload-pack=./x'],
+    ['shell', 'git fetch origin "--upload-pack=./x" main'],
+    ['shell', "git fetch origin '-'-upload-pack=./x main"],
+    ['shell', 'git fetch origin \\--upload-pack=./x main'],
+    ['shell', 'git fetch origin \\-\\-upload-pack=./x main'],
+    ['shell', 'git fetch origin {-,x}-upload-pack=./x main'],
+    ['shell', 'git fetch origin $OPTION main'],
+    ['shell', 'git fetch origin `x` main'],
+    ['shell', 'git fetch origin -f main'],
+    ['shell', 'git fetch origin pull/1/head:main'],
+    ['shell', 'git fetch origin +main:refs/heads/main'],
+    ['shell', 'git fetch origin main > src/app.js'],
   ]) {
     assert.equal(decide(reviewer, action, resource), 'deny', `${action} ${resource}`);
   }
@@ -64,6 +87,9 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and use a
     ['shell', 'git show HEAD:README.md'],
     ['shell', 'gh pr view 1 --comments'],
     ['shell', 'gh issue view 1'],
+    ['shell', 'gh pr list --repo o/r --json number,baseRefName,headRefOid'],
+    ['shell', 'git fetch origin pull/12/head'],
+    ['shell', 'git fetch origin fix/some-branch'],
     ['subagent', 'security-analyst'],
     ['subagent', 'adversarial'],
     ['subagent', 'any-other-agent'],
@@ -80,12 +106,34 @@ test('OpenCode allows peer-reviewer exactly these shell commands', async () => {
   const own = reviewer.permissions.slice(Agent.Info.default('peer-reviewer').permissions.length);
   const allowed = (action) => own.filter((rule) => rule.action === action && rule.effect !== 'deny').map((rule) => rule.resource).sort();
   assert.deepEqual(allowed('shell'), [
-    'gh issue view*', 'gh pr checks*', 'gh pr diff*', 'gh pr view*',
-    'git blame*', 'git diff*', 'git log*', 'git ls-files*', 'git ls-tree*', 'git rev-parse*', 'git show*', 'git status*',
+    'gh issue view*', 'gh pr checks*', 'gh pr diff*', 'gh pr list*', 'gh pr view*',
+    'git blame*', 'git diff*', 'git fetch origin *', 'git log*', 'git ls-files*', 'git ls-tree*', 'git rev-parse*', 'git show*', 'git status*',
     'node */review-output/scripts/post-review.mjs*',
   ]);
   assert.deepEqual(own.filter((rule) => rule.action === '*'), [{ action: '*', resource: '*', effect: 'deny' }]);
   assert.equal(decide(reviewer, 'read', 'config/.env'), 'deny');
+});
+
+test('the prompt names exactly the read commands that OpenCode allows', async () => {
+  const [reviewer] = await readAgents(undefined, ['peer-reviewer']);
+  const section = reviewer.system.split('## What You Can Run')[1]?.split('\n## ')[0] ?? '';
+  const named = [...section.matchAll(/^\| .*? \| (.*) \|$/gm)]
+    .flatMap(([, cell]) => [...cell.matchAll(/`((?:git|gh) [^`]+)`/g)].map((match) => match[1])).sort();
+  const allowed = reviewer.permissions
+    .filter((rule) => rule.action === 'shell' && rule.effect === 'allow' && /^(git|gh) /.test(rule.resource))
+    .map((rule) => rule.resource.replace(/ ?\*$/, '')).sort();
+  assert.ok(allowed.length > 0);
+  assert.deepEqual(named, allowed);
+});
+
+test('agents that judge work are not told that they are subagents', async () => {
+  for (const agent of await readAgents(undefined, ['peer-reviewer', 'adversarial', 'security-analyst'])) {
+    assert.doesNotMatch(agent.system, /subagent|spawned|being (observed|watched|evaluated)/i, agent.id);
+  }
+  for (const file of ['README.md', 'agents/orchestrator.md', 'skills/code-crafting/SKILL.md']) {
+    const text = await readFile(path.join(root, file), 'utf8');
+    assert.doesNotMatch(text, /(peer-reviewer|adversarial|security-analyst)`? subagent/, file);
+  }
 });
 
 test('Claude Code, Copilot CLI, and Cursor get their own read-only properties', async () => {
