@@ -129,7 +129,7 @@ Before selecting completion checks, read [verify-in-proportion-to-risk](../princ
 - Leave one durable runnable check for non-trivial logic when the repository supports it.
 - Re-read the resulting implementation and tests under [make-structure-visible](../principle-make-structure-visible/SKILL.md).
 
-When the work warrants independent review, delegate it to the `peer-reviewer` agent by name instead of a built-in one. Give it the work itself, such as the pull request, and any context the work does not link to. Leave out your own reasoning.
+When the work warrants independent review, delegate it to the `peer-reviewer` agent by name instead of a built-in one. Give it the work itself, such as the pull request, and any context the work does not link to. Leave out your own reasoning. It can read Git history, pull requests, and CI results, but cannot clone, build, or run tests, so run those checks yourself and do not ask for them in the brief.
 
 Read [verification](references/verification.md) for risk-based escalation guidance. For multi-stage automation, use its stateful-workflow checks to exercise consequential handoffs and distinguish static validity from authenticated runtime evidence.
 
