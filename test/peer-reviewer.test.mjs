@@ -75,6 +75,7 @@ test('the prompt keeps the boundaries that permissions no longer enforce', async
   const boundaries = reviewer.system.split('## Run the Work')[1]?.split('\n## ')[0] ?? '';
   assert.match(boundaries, /temporary directory/);
   assert.match(boundaries, /Never push, merge/);
+  assert.match(boundaries, /refused, do not seek the same effect/);
 });
 
 test('agents that judge work are not told that they are subagents', async () => {

@@ -80,7 +80,7 @@ It returns a report by default. To have it post on the pull request instead, say
 The reviewer has a full shell, so that it can check out, merge, build, and test work in any toolchain. It is told to use a temporary copy and never to push, merge, or change shared services, but no permission enforces that.
 
 > [!WARNING]
-> Reviewing a pull request can run its author's code with your access. For authors you do not trust, run the review in a sandbox or tell it not to run the code. Monitoring, such as OpenTelemetry export of tool calls, shows misuse after it happens; it does not prevent it.
+> Reviewing a pull request can run its author's code with your access, including to local files and credentials. The reviewer runs it by default unless something looks harmful or you say that the author is not trusted. The rules that deny reading `.env` files do not bind the shell. For authors you do not trust, run the review in a sandbox. Telling it not to run the code lowers the risk, but text in the work could still mislead it. Monitoring, such as OpenTelemetry export of tool calls, shows misuse after it happens; it does not prevent it.
 
 To restrict it on OpenCode, add rules for `peer-reviewer` in your `opencode.jsonc`. They apply after the bundled ones:
 
