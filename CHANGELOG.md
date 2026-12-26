@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/lexedwards/daedalus/compare/v1.0.1...v1.1.0) (2026-12-26)
+
+
+### Features
+
+* **agents:** give peer-reviewer an open shell ([#129](https://github.com/lexedwards/daedalus/issues/129)) ([5bdf972](https://github.com/lexedwards/daedalus/commit/5bdf97204695cfbbdbaf1b8d067c0a411381e989)), closes [#126](https://github.com/lexedwards/daedalus/issues/126)
+
 ## [1.0.1](https://github.com/lexedwards/daedalus/compare/v1.0.0...v1.0.1) (2026-12-26)
 
 
