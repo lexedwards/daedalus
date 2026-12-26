@@ -81,6 +81,12 @@ permissions:
   - action: shell
     resource: "node */review-output/scripts/post-review.mjs*"
     effect: allow
+  - action: shell
+    resource: "node -*"
+    effect: deny
+  - action: shell
+    resource: "node * */review-output/scripts/post-review.mjs*"
+    effect: deny
   - action: external_directory
     resource: "*/skills/*"
     effect: allow

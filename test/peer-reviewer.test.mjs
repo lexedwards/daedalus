@@ -50,6 +50,9 @@ test('OpenCode lets peer-reviewer read, inspect Git and pull requests, and use a
     ['shell', 'git diff --output=src/app.js'],
     ['shell', "git difftool --no-prompt --extcmd='touch x' HEAD~1"],
     ['shell', 'git show HEAD:a.js > src/app.js'],
+    ['shell', "node -e 'code' /review-output/scripts/post-review.mjs"],
+    ['shell', 'node --import ./x.mjs /plugin/review-output/scripts/post-review.mjs 7'],
+    ['shell', 'node ./x.mjs /review-output/scripts/post-review.mjs'],
     ['shell', 'gh pr merge 1'],
     ['shell', 'gh issue edit 1'],
   ]) {

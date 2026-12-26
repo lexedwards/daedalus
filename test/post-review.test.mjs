@@ -11,7 +11,7 @@ async function run(review, { args = ['7', '--repo', 'o/r'], author = 'author', v
   const ok = (value) => ({ code: 0, stdout: JSON.stringify(value), stderr: '' });
   const gh = async (argv, input) => {
     calls.push({ argv, input });
-    if (argv.includes('POST')) return post ?? ok({ html_url: 'https://github.com/o/r/pull/7#review' });
+    if (argv.includes('POST')) return (typeof post === 'function' ? post(JSON.parse(input)) : post) ?? ok({ html_url: 'https://github.com/o/r/pull/7#review' });
     if (argv[1] === 'user') return viewer ? ok({ login: viewer }) : { code: 1, stdout: '', stderr: 'HTTP 403' };
     if (argv[1].includes('/files')) return ok([[{ filename: 'src/a.js', patch }], [{ filename: 'logo.png' }]]);
     return ok({ state, head: { sha: commit }, user: { login: author }, html_url: 'https://github.com/o/r/pull/7' });
@@ -22,8 +22,8 @@ async function run(review, { args = ['7', '--repo', 'o/r'], author = 'author', v
     gh, readInput: async () => (typeof review === 'string' ? review : JSON.stringify(review)),
     out: (text) => printed.push(text), err: (text) => errors.push(text),
   });
-  const sent = calls.find((call) => call.argv.includes('POST'));
-  return { code, errors, calls, result: printed.length ? JSON.parse(printed[0]) : undefined, payload: sent && JSON.parse(sent.input) };
+  const sent = calls.findLast((call) => call.argv.includes('POST'));
+  return { code, errors, calls, printed: printed[0], result: printed[0]?.startsWith('{') ? JSON.parse(printed[0]) : undefined, payload: sent && JSON.parse(sent.input) };
 }
 
 test('posts one review with inline comments on the reviewed commit', async () => {
@@ -36,7 +36,12 @@ test('posts one review with inline comments on the reviewed commit', async () =>
       { path: 'src/a.js', line: 21, side: 'RIGHT', body: comment.body },
     ],
   });
-  assert.equal(calls.filter((call) => call.argv.includes('POST')).length, 1);
+  assert.deepEqual(calls.map((call) => call.argv), [
+    ['api', 'repos/o/r/pulls/7'],
+    ['api', 'user'],
+    ['api', 'repos/o/r/pulls/7/files?per_page=100', '--paginate', '--slurp'],
+    ['api', '--method', 'POST', 'repos/o/r/pulls/7/reviews', '--input', '-'],
+  ]);
   assert.deepEqual(result, { posted: true, url: 'https://github.com/o/r/pull/7#review', event: 'REQUEST_CHANGES', inline: 2, moved: [] });
 });
 
@@ -99,4 +104,19 @@ test('numbers the diff with the lines a comment must use', () => {
   const lines = numberDiff([{ filename: 'src/a.js', patch }]).split('\n');
   assert.deepEqual(lines.slice(0, 4), ['=== src/a.js', '       @@ -1,3 +1,4 @@', '     1  one', '     2 +two']);
   assert.deepEqual(lines.slice(-3), ['       -a', '    21 +b', '    22  c']);
+});
+
+test('falls back to a comment when GitHub says an app owns the pull request', async () => {
+  const refuse = (payload) => (payload.event === 'COMMENT' ? undefined : { code: 1, stdout: '', stderr: 'HTTP 422: Can not approve your own pull request' });
+  const { code, result, payload } = await run({ commit, event: 'approve', body: 'Good.' }, { viewer: null, post: refuse });
+  assert.equal(code, EXIT.OK);
+  assert.equal(result.event, 'COMMENT');
+  assert.match(payload.body, /Recommendation: Approve/);
+});
+
+test('shows the numbered diff from the command line without posting', async () => {
+  const { code, printed, payload } = await run('', { args: ['--show-diff', '7', '--repo', 'o/r'] });
+  assert.equal(code, EXIT.OK);
+  assert.ok(printed.startsWith(`commit ${commit}\n\n=== src/a.js`));
+  assert.equal(payload, undefined);
 });

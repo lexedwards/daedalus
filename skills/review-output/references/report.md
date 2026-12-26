@@ -2,7 +2,7 @@
 
 Return the review as your final message. Do not post it anywhere.
 
-Start with `## Summary`: the recommendation and what drives it, concerns about the whole work, and what you could not check. Mark a vulnerability that needs private handling, so that nobody posts it publicly.
+Start with `## Summary`: the recommendation and what drives it, concerns about the whole work, including anything missing, each with its weight, and what you could not check. Mark a vulnerability that needs private handling, so that nobody posts it publicly.
 
 When there is nothing to improve, stop there. Otherwise, add `## Comments`, each written like this:
 

@@ -30,7 +30,7 @@ When there is nothing to improve, say so positively: the work is good as it stan
 
 ## Comments
 
-Include every blocking concern and at most five nits, blocking first. Put a concern about the whole work, including anything missing, in the summary with its weight.
+Include every blocking concern and at most five nits, blocking first. The reference for your destination says where a concern about the whole work goes.
 
 - **Weight:** use exactly one of `blocking`, `nit`, or `follow-up`, as the feedback principle defines them.
 - **Location:** give the file and the full line range of the relevant hunk, numbered as in the revision under review.

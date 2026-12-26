@@ -206,18 +206,25 @@ export async function postReview({ options, input, gh = runGh }) {
     throw new ReviewError(`The pull request is now at ${pull.head.sha}, not ${review.commit}`, EXIT.STALE);
   }
 
-  // An app token has no user, so it cannot own the pull request as a user does.
+  // An app token cannot read a user, so ownership is only known once GitHub refuses the review.
   const viewer = await request(gh, ['user']).catch((error) => {
     if (error.exitCode === EXIT.ERROR) return undefined;
     throw error;
   });
   const files = await fetchFiles(gh, endpoint);
-  const { payload, moved } = buildPayload(review, files, viewer !== undefined && viewer.login === pull.user?.login);
+  const own = viewer !== undefined && viewer.login === pull.user?.login;
+  const { payload, moved } = buildPayload(review, files, own);
   const result = { posted: false, url: pull.html_url, event: payload.event, inline: payload.comments.length, moved };
   if (options.dryRun) return result;
 
-  const posted = await request(gh, ['--method', 'POST', `${endpoint}/reviews`, '--input', '-'], JSON.stringify(payload));
-  return { ...result, posted: true, url: posted.html_url };
+  const post = (body) => request(gh, ['--method', 'POST', `${endpoint}/reviews`, '--input', '-'], JSON.stringify(body));
+  try {
+    return { ...result, posted: true, url: (await post(payload)).html_url };
+  } catch (error) {
+    // This refusal means nothing was posted, so posting a comment instead cannot duplicate the review.
+    if (payload.event === 'COMMENT' || !/own pull request/i.test(error.message)) throw error;
+    return { ...result, posted: true, event: 'COMMENT', url: (await post(buildPayload(review, files, true).payload)).html_url };
+  }
 }
 
 async function readStdin() {
