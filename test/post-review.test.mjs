@@ -107,7 +107,11 @@ test('numbers the diff with the lines a comment must use', () => {
 });
 
 test('falls back to a comment when GitHub says an app owns the pull request', async () => {
-  const refuse = (payload) => (payload.event === 'COMMENT' ? undefined : { code: 1, stdout: '', stderr: 'HTTP 422: Can not approve your own pull request' });
+  const refuse = (payload) => (payload.event === 'COMMENT' ? undefined : {
+    code: 1,
+    stdout: JSON.stringify({ message: 'Unprocessable Entity', errors: ['Review Can not approve your own pull request'] }),
+    stderr: 'gh: Unprocessable Entity (HTTP 422)',
+  });
   const { code, result, payload } = await run({ commit, event: 'approve', body: 'Good.' }, { viewer: null, post: refuse });
   assert.equal(code, EXIT.OK);
   assert.equal(result.event, 'COMMENT');

@@ -178,11 +178,22 @@ export function runGh(args, input) {
   });
 }
 
+// gh prints only the summary to stderr; GitHub's reasons are in the JSON body on stdout.
+function failureReasons(stdout) {
+  try {
+    const { errors } = JSON.parse(stdout);
+    return [errors ?? []].flat().map((error) => (typeof error === 'string' ? error : error.message ?? JSON.stringify(error)));
+  } catch {
+    return [];
+  }
+}
+
 async function request(gh, args, input) {
   const { code, stdout, stderr } = await gh(['api', ...args], input);
   if (code === 0) return JSON.parse(stdout);
   if (code === 4 || /gh auth login|HTTP 401/i.test(stderr)) throw new ReviewError('gh is not authenticated', EXIT.GH_UNAUTHENTICATED);
-  throw new ReviewError(`GitHub request failed: ${stderr.trim() || `gh exited with ${code}`}`, EXIT.ERROR);
+  const reasons = [stderr.trim() || `gh exited with ${code}`, ...failureReasons(stdout)];
+  throw new ReviewError(`GitHub request failed: ${reasons.join('; ')}`, EXIT.ERROR);
 }
 
 const fetchFiles = async (gh, endpoint) => (
