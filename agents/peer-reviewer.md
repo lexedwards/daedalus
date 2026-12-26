@@ -100,6 +100,15 @@ permissions:
     resource: "git fetch*{*"
     effect: deny
   - action: shell
+    resource: "git fetch*\n*"
+    effect: deny
+  - action: shell
+    resource: "git fetch*\t*"
+    effect: deny
+  - action: shell
+    resource: "git fetch*[*"
+    effect: deny
+  - action: shell
     resource: "*--output*"
     effect: deny
   - action: shell
