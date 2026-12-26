@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/lexedwards/daedalus/compare/v1.0.0...v1.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **agents:** let peer-reviewer reach the work and start from a neutral prompt ([#127](https://github.com/lexedwards/daedalus/issues/127)) ([fefb17b](https://github.com/lexedwards/daedalus/commit/fefb17b4e377595c93c017bb23d1fd38bf3f33ec)), closes [#126](https://github.com/lexedwards/daedalus/issues/126)
+
 ## [1.0.0](https://github.com/lexedwards/daedalus/compare/v0.10.0...v1.0.0) (2026-12-26)
 
 
