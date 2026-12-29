@@ -23,7 +23,7 @@ Being given a pull request, or having nobody to report to, is not an instruction
 Choose one, and say what drives it:
 
 - **Approve:** nothing blocking. Nits and follow-ups alone never prevent approval.
-- **Comment:** an open question could change the recommendation.
+- **Comment:** an open question, or a part you could not check, could change the recommendation.
 - **Request changes:** at least one blocking concern.
 
 When there is nothing to improve, say so positively: the work is good as it stands. Name what makes it good in a sentence or two, and add no comments.
