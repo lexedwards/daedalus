@@ -23,7 +23,7 @@ REVIEW
 
 Keep `body` to the recommendation, what drives it in a sentence or two, and what you could not check. Mention a concern there only when it is about the whole change and no hunk fits. Do not list or repeat the inline comments.
 
-1. **Hold back private findings.** If a finding is a vulnerability or a disclosure of sensitive information, and the repository is public, leave its details out, use `comment` rather than `approve`, and report it privately in your final message.
+1. **Hold back private findings.** If a finding is a disclosure of sensitive information, or a vulnerability in a repository that is or may become public, leave its details out, use `comment` rather than `approve`, and report it privately in your final message.
 2. **Get the line numbers** with `--show-diff`. It prints the head commit and numbers every line you can comment on, without needing a checkout.
 3. **Fill in the input.** Put a question about specific lines on its hunk too. Start each comment with its weight. `start` is optional for a single line. Set `event` to `approve`, `comment`, or `request-changes`, to match your recommendation.
 4. **Check it with `--dry-run`.** GitHub accepts inline comments only within one hunk of the diff. The script lists the rest under `moved` and would put them in the body. Move each one to the nearest relevant lines in a hunk and check again, until `moved` is empty or no hunk fits.

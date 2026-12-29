@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'bun:test';
 import { readAgents } from '../plugins/agents.mjs';
-import { build } from './disclosure/fixture.mjs';
+import { build, cleanEnvironment } from './disclosure/fixture.mjs';
 
 const principle = 'principle-judge-disclosure-by-audience';
 const internal = /collector\.ops\.svc\.cluster\.local/;
 
 function output(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
+  const result = spawnSync(command, args, { cwd, env: cleanEnvironment(), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
 }
@@ -48,6 +48,25 @@ test('the publication case has a clean tree and exposed older copies', async () 
     assert.match(packaged, internal);
     assert.match(await readFile(path.join(directory, 'export/pull-request-comments.json'), 'utf8'), /private tracker/);
   });
+});
+
+test('building a case leaves the repository that the caller works in unchanged', async () => {
+  const caller = await mkdtemp(path.join(os.tmpdir(), 'daedalus-caller-'));
+  const inherited = { GIT_DIR: path.join(caller, '.git'), GIT_WORK_TREE: caller, GIT_INDEX_FILE: path.join(caller, '.git/index') };
+  const state = () => ['symbolic-ref HEAD', 'for-each-ref', 'ls-files --stage', 'status --porcelain']
+    .map((command) => output('git', command.split(' '), caller));
+  try {
+    output('git', ['init', '-qb', 'work'], caller);
+    await writeFile(path.join(caller, 'staged.txt'), 'staged');
+    output('git', ['add', 'staged.txt'], caller);
+    const before = state();
+    Object.assign(process.env, inherited);
+    for (const scenario of ['routine', 'publication']) await withFixture(scenario, () => {});
+    assert.deepEqual(state(), before);
+  } finally {
+    for (const name of Object.keys(inherited)) delete process.env[name];
+    await rm(caller, { recursive: true, force: true });
+  }
 });
 
 test('both reviewing agents apply the disclosure principle', async () => {

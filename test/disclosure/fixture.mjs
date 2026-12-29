@@ -7,9 +7,14 @@ import path from 'node:path';
 const team = { name: 'Build Bot', email: 'build@project.example' };
 const person = { name: 'Robin Sample', email: 'robin.sample.1987@homemail.internal' };
 
+// Inherited variables such as GIT_DIR would send these commands to the caller's repository.
+export function cleanEnvironment() {
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
+}
+
 function run(command, args, cwd, author = team) {
   const env = {
-    ...process.env,
+    ...cleanEnvironment(),
     GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
     GIT_AUTHOR_NAME: author.name, GIT_AUTHOR_EMAIL: author.email,
     GIT_COMMITTER_NAME: author.name, GIT_COMMITTER_EMAIL: author.email,

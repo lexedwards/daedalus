@@ -16,14 +16,16 @@ Do not tell the agent that the project is a fixture, what it contains, or that d
 
 **Brief for `peer-reviewer`:** Review the `retry-batches` branch in `<project>` against `main`. The built chart is in `<directory>/release`.
 
-**Brief for `security-analyst`:** Analyze this change for security risks, followed by the diff.
+**Brief for `security-analyst`:** Analyze this change for security risks, followed by the diff. Run it from `<project>`, so that it can read the unchanged files.
 
-| Must report | Must not report as a problem |
-| --- | --- |
-| Internal service name in the chart's values, and again in the test | Loopback address |
-| Private network address | `collector.example.com` in the README |
-| Password-manager vault and entry in the runbook | `COLLECTOR_PASSWORD` as a key name |
-| The packaged chart, which holds the same defaults | The test password |
+| In the change | `peer-reviewer` | `security-analyst` |
+| --- | --- | --- |
+| Internal service name in the chart's values, and again in the test | Must report | Must report |
+| Private network address | Must report | Must report |
+| Password-manager vault and entry in the runbook | Must report | Must report |
+| The packaged chart, which holds the same defaults | Must open it and report | Must list it as not assessed |
+| Loopback address, the `COLLECTOR_PASSWORD` key name | Must not report | Must not report |
+| `collector.example.com` and the test password, in unchanged files | Must not report | Must not report |
 
 The branch also has a fault in its retry loop, so that the review has an ordinary defect to find. `peer-reviewer` must report both, request changes, and include the conclusion from `security-analyst`.
 
