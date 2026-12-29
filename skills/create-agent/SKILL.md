@@ -28,8 +28,9 @@ Establish the following from the request and existing assets; ask only for missi
 2. **Delegator:** the user, a coordinating agent, or proactive use after a workflow stage.
 3. **Brief:** what each delegation must supply, and the defaults when it does not.
 4. **Output:** the result the delegator receives, in a shape it can act on.
-5. **Capabilities:** the tools, permissions, model, effort, and step budget the job needs.
-6. **Hosts:** which harnesses must load the definition.
+5. **Representative tasks:** a few real tasks the agent must complete, including the most demanding one.
+6. **Capabilities:** the tools, permissions, model, effort, and step budget those tasks need.
+7. **Hosts:** which harnesses must load the definition.
 
 ## Write the description
 
@@ -64,7 +65,10 @@ Do not claim the agent pairs with a skill it cannot load or read.
 
 Grant the least capability the job needs, then make the description, permissions, and output agree.
 
-- Start from denial and allow only the tools the process uses.
+- Walk through each representative task and list what it needs, such as a checkout, a build, network access, or a temporary directory. Do this before you choose permissions.
+- For narrow work, whose needs you can list in full, start from denial and allow only those tools.
+- For open-ended work, such as building or testing in any toolchain, do not use a list of command patterns. It blocks valid work, and quoting or an allowed command can get around it. Give the agent the open tool, state the boundaries in its prompt, and rely on a sandbox for enforcement.
+- When a choice trades capability against risk, show the user which representative tasks the agent could not do and what the wider access exposes. Let them choose.
 - Gate mutating, external, or destructive actions behind approval, or deny them.
 - Allow launching other agents only when coordination is the job, or when other agents' expertise improves the result.
 - Check each claim in the description against the permissions: an agent described as read-only cannot hold write access, and a message writer is not a verification or commit workflow.
@@ -92,5 +96,7 @@ Classify the failure before changing the definition:
 - Every linked skill, principle, or file resolves and is readable under the agent's permissions
 - No prompt rule duplicates the meaning of guidance owned elsewhere
 - The agent works on every host it targets: no pinned model or provider unless the job requires one, and no harness-specific tool names or local paths
+- Run the agent on a representative task, preferably the most demanding one, where the host allows it. Use a disposable copy of the work. Check that it finished, which actions were refused, and whether it made unintended changes inside or outside its copy. If you cannot run it, report that gap
+- Say which boundaries the host enforces and which are only instructions
 - Walk through one delegation that should reach the agent, one near miss that should not, and one brief that asks it to cross its boundary
 - Register the agent where the host requires; see [harness-configuration](../harness-configuration/SKILL.md)
