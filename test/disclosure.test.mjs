@@ -53,6 +53,7 @@ test('the publication case has a clean tree and exposed older copies', async () 
 test('building a case leaves the repository that the caller works in unchanged', async () => {
   const caller = await mkdtemp(path.join(os.tmpdir(), 'daedalus-caller-'));
   const inherited = { GIT_DIR: path.join(caller, '.git'), GIT_WORK_TREE: caller, GIT_INDEX_FILE: path.join(caller, '.git/index') };
+  const original = Object.fromEntries(Object.keys(inherited).map((name) => [name, process.env[name]]));
   const state = () => ['symbolic-ref HEAD', 'for-each-ref', 'ls-files --stage', 'status --porcelain']
     .map((command) => output('git', command.split(' '), caller));
   try {
@@ -64,7 +65,10 @@ test('building a case leaves the repository that the caller works in unchanged',
     for (const scenario of ['routine', 'publication']) await withFixture(scenario, () => {});
     assert.deepEqual(state(), before);
   } finally {
-    for (const name of Object.keys(inherited)) delete process.env[name];
+    for (const [name, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
     await rm(caller, { recursive: true, force: true });
   }
 });
