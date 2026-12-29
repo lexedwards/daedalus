@@ -42,10 +42,10 @@ bun .agents/skills/ship-plugin-change/scripts/live-agent.mjs --plugin <worktree>
 | `--model <id>` | Model for the run. Default: the host's choice |
 | `--timeout <seconds>` | Limit for the run. Default: 1500 |
 
-It prints JSON with the agent's commands, every tool call that did not complete, its final report, and any text the host added before the brief. It exits with 1 when the run or the agent fails, when the agent returns no report, when it did not receive the brief as written, or when configuration that applies to `--cwd` overrides the agent under test.
+It prints JSON with the agent's commands, every tool call that did not complete, its final report, and any text the host added before the brief. It exits with 1 when the run or the agent fails, when the agent returns no report, when it did not receive the brief as written, or when any other OpenCode configuration applies to `--cwd`, including from a parent directory.
 
 > [!WARNING]
-> The private server isolates configuration, not access. The branch and the agent run as you, with your GitHub login and environment. Use it only for code you trust, and prefer a login that can only read, through `GH_CONFIG_DIR` or `GH_TOKEN`.
+> The private server isolates configuration, not access. The branch and the agent run as you, with your GitHub login and environment. Use it only for code you trust, and prefer a login that can only read. `GH_TOKEN` and `GITHUB_TOKEN` override the login in `GH_CONFIG_DIR`, so unset them if they can write, along with any release credentials.
 
 Check that:
 

@@ -4,7 +4,7 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'bun:test';
-import { checkAgent, findSession, parseEvents, summarize } from '../.agents/skills/ship-plugin-change/scripts/live-agent.mjs';
+import { checkAgent, checkSources, findSession, parseEvents, summarize } from '../.agents/skills/ship-plugin-change/scripts/live-agent.mjs';
 import { readSkills } from '../plugins/skills.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -100,10 +100,19 @@ test('a live check rejects a failed, unfinished, silent, or unrelated session', 
   }
 });
 
-test('a live check rejects an agent that did not come unchanged from the worktree', () => {
-  const agent = { id: 'peer-reviewer', system: '# Peer Reviewer\n', permissions: [{ action: 'shell', resource: '*', effect: 'allow' }] };
-  checkAgent(agent, structuredClone(agent), '\n# Peer Reviewer\n');
-  assert.throws(() => checkAgent({ ...agent, permissions: [] }, agent, agent.system), /overrides/);
-  assert.throws(() => checkAgent(agent, agent, '# Another prompt'), /prompt from the plugin worktree/);
-  assert.throws(() => checkAgent(undefined, agent, agent.system), /not registered/);
+test('a live check rejects configuration that is not its own', () => {
+  const own = [{ type: 'document', path: '/tmp/live/opencode/opencode.json' }, { type: 'directory', path: '/tmp/live/opencode' }];
+  checkSources(own, '/tmp/live');
+  for (const file of ['/tmp/opencode.json', '/tmp/live-other/opencode.json', '/work/project/.opencode', undefined]) {
+    assert.throws(() => checkSources([...own, { path: file }], '/tmp/live'), /own configuration/);
+  }
+  assert.throws(() => checkSources([], '/tmp/live'), /no sources/);
+});
+
+test('a live check rejects an agent that did not come from the worktree', () => {
+  const agent = { system: '# Peer Reviewer\n', mode: 'subagent', description: 'Reviews.', steps: 80 };
+  checkAgent({ ...agent, permissions: [] }, agent);
+  assert.throws(() => checkAgent({ ...agent, system: '# Other' }, agent), /system does not come/);
+  assert.throws(() => checkAgent({ ...agent, steps: 3 }, agent), /steps does not come/);
+  assert.throws(() => checkAgent(undefined, agent), /not registered/);
 });

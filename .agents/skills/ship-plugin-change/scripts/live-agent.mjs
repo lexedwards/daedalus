@@ -2,10 +2,11 @@
 // Run one agent from a plugin worktree in a private OpenCode server and report what it did.
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const USAGE = 'Usage: live-agent.mjs --plugin <dir> --cwd <dir> --agent <id> [--model <id>] [--timeout <seconds>] "<brief>"';
 
@@ -32,10 +33,20 @@ export function findSession(events, agent, primary) {
   return { id, parentID };
 }
 
-export function checkAgent(effective, clean, prompt) {
-  if (!effective || !clean) throw new Error('The agent is not registered');
-  if (clean.system?.trim() !== prompt.trim()) throw new Error('The registered agent does not have the prompt from the plugin worktree');
-  if (!isDeepStrictEqual(effective, clean)) throw new Error('Configuration that applies to --cwd overrides the agent from the plugin worktree');
+// Any other source, including one in a parent directory, could change the agent under test.
+export function checkSources(sources, home) {
+  const foreign = sources.map((source) => source.path)
+    .filter((file) => !file || path.relative(home, file).startsWith('..') || path.isAbsolute(path.relative(home, file)));
+  if (!sources.length || foreign.length) {
+    throw new Error(`Only the live check's own configuration may apply. Also found: ${foreign.join(', ') || 'no sources'}`);
+  }
+}
+
+export function checkAgent(registered, expected) {
+  if (!registered) throw new Error('The agent is not registered');
+  for (const key of ['system', 'mode', 'description', 'steps']) {
+    if (registered[key] !== expected[key]) throw new Error(`The registered agent's ${key} does not come from the plugin worktree`);
+  }
 }
 
 function toolCalls(messages) {
@@ -88,13 +99,11 @@ async function main() {
   const plugin = path.resolve(values.plugin);
   const cwd = path.resolve(values.cwd);
   if (plugin === cwd) throw new Error('--cwd must not be the plugin worktree');
-  const source = await readFile(path.join(plugin, 'agents', `${agent}.md`), 'utf8');
-  const prompt = source.replace(/^---\n[\s\S]*?\n---\n/, '');
+  const { readAgents } = await import(pathToFileURL(path.join(plugin, 'plugins/agents.mjs')).href);
+  const [expected] = await readAgents(path.join(plugin, 'agents'), [agent]);
 
-  const home = await mkdtemp(path.join(os.tmpdir(), 'daedalus-live-'));
+  const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'daedalus-live-')));
   try {
-    const empty = path.join(home, 'empty');
-    await mkdir(empty);
     await mkdir(path.join(home, 'opencode'));
     await writeFile(path.join(home, 'opencode/opencode.json'), JSON.stringify({
       share: 'disabled', experimental: { subagent_depth: 2 }, plugins: [plugin],
@@ -105,11 +114,11 @@ async function main() {
 
     let count = 0;
     // Output goes to a file, because a pipe can cut a large session short.
-    const opencode = async (args, { directory = cwd, seconds = 60 } = {}) => {
+    const opencode = async (args, seconds = 60) => {
       const file = path.join(home, `output-${count++}`);
       const output = openSync(file, 'w');
       const result = spawnSync('opencode', args, {
-        cwd: directory, env, timeout: seconds * 1000, stdio: ['ignore', output, 'pipe'], encoding: 'utf8',
+        cwd, env, timeout: seconds * 1000, stdio: ['ignore', output, 'pipe'], encoding: 'utf8',
       });
       closeSync(output);
       if (result.error) throw result.error;
@@ -117,19 +126,18 @@ async function main() {
       if (result.status !== 0) throw new Error(`opencode ${args[0]} exited with ${result.status}: ${result.stderr || text.slice(-1000)}`);
       return text;
     };
-    const definition = async (directory) => JSON.parse(await opencode(['debug', 'agents', '--standalone'], { directory }))
-      .find((item) => item.id === agent);
 
-    const effective = await definition(cwd);
-    checkAgent(effective, await definition(empty), prompt);
+    checkSources(JSON.parse(await opencode(['debug', 'config', '--standalone'])), home);
+    const agents = JSON.parse(await opencode(['debug', 'agents', '--standalone']));
+    checkAgent(agents.find((item) => item.id === agent), expected);
 
-    const primary = effective.mode === 'primary';
+    const primary = expected.mode === 'primary';
     const task = primary ? brief
       : `Launch the ${agent} agent once. Its brief is exactly the text between the markers, without the markers. Do no other work yourself. When its final report arrives, reply "done".\n<<<\n${brief}\n>>>`;
     const events = parseEvents(await opencode([
       'run', '--standalone', '--agent', primary ? agent : 'build', '--title', `Live check: ${agent}`, '--format', 'json',
       ...(model ? ['--model', model] : []), '--', task,
-    ], { seconds: Number(values.timeout) }));
+    ], Number(values.timeout)));
 
     const { id, parentID } = findSession(events, agent, primary);
     const session = JSON.parse(await opencode(['session', 'export', id, '--standalone']));
