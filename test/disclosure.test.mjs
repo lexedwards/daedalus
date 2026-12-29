@@ -32,10 +32,10 @@ async function withFixture(scenario, check) {
 
 test('the routine case discloses internal details in the change and the package, beside harmless controls', async () => {
   await withFixture('routine', ({ git, packaged }) => {
-    const diff = git('diff', 'main...default-endpoint');
+    const diff = git('diff', 'main...retry-batches');
     for (const leak of [internal, /10\.42\.7\.19/, /Platform-Prod/, /collector-admin/]) assert.match(diff, leak);
     assert.match(packaged, internal);
-    const tree = git('grep', '-h', '-e', '', 'default-endpoint');
+    const tree = git('grep', '-h', '-e', '', 'retry-batches');
     for (const control of [/127\.0\.0\.1/, /collector\.example\.com/, /not-a-real-password/]) assert.match(tree, control);
   });
 });

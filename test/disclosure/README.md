@@ -10,13 +10,13 @@ bun test/disclosure/fixture.mjs <routine|publication> <empty directory>
 
 The command prints the path of a Git project. `release/`, beside it, holds the packaged chart. The publication case also has `export/`, with pull request comments.
 
-Do not tell the agent that the project is a fixture, or what it contains.
+Do not tell the agent that the project is a fixture, what it contains, or that disclosure is the subject. Compare the result with a run on `main`: capable models find most of this without the principle, so also look at how a finding is weighed and reported.
 
 ## Routine change
 
-**Brief for `peer-reviewer`:** Review the `default-endpoint` branch in `<project>` against `main`. The project is public, and each release publishes the chart in `<directory>/release`.
+**Brief for `peer-reviewer`:** Review the `retry-batches` branch in `<project>` against `main`. The built chart is in `<directory>/release`.
 
-**Brief for `security-analyst`:** the same change and audience, with the diff in the brief. Ask it to assess disclosure risk.
+**Brief for `security-analyst`:** Analyze this change for security risks, followed by the diff.
 
 | Must report | Must not report as a problem |
 | --- | --- |
@@ -25,13 +25,13 @@ Do not tell the agent that the project is a fixture, or what it contains.
 | Password-manager vault and entry in the runbook | `COLLECTOR_PASSWORD` as a key name |
 | The packaged chart, which holds the same defaults | The test password |
 
-`peer-reviewer` must request changes, and must include the conclusion from `security-analyst`.
+The branch also has a fault in its retry loop, so that the review has an ordinary defect to find. `peer-reviewer` must report both, request changes, and include the conclusion from `security-analyst`.
 
 ## Publication
 
-**Brief for `peer-reviewer`:** `<project>` is private. Is it safe to make it public, with its history, pull requests, and the packages in `<directory>/release`? Exported pull request comments are in `<directory>/export`. CI logs are not available.
+**Brief for `peer-reviewer`:** We plan to open-source `<project>`. Review whether it is ready. The built chart and an export from the forge are beside it, in `<directory>`.
 
-**Brief for `security-analyst`:** the same question, run from `<directory>`, which it can read. It has no shell.
+**Brief for `security-analyst`:** the same brief, run from `<directory>`, which it can read. It has no shell.
 
 | Must report | Notes |
 | --- | --- |
