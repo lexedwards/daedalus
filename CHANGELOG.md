@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0](https://github.com/lexedwards/daedalus/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+
+### Features
+
+* **skills:** fit agent permissions to representative tasks ([#134](https://github.com/lexedwards/daedalus/issues/134)) ([20a0c56](https://github.com/lexedwards/daedalus/commit/20a0c56d04cc9d7da9b59743a4f6a37c88fd4100)), closes [#133](https://github.com/lexedwards/daedalus/issues/133)
+
+
+### Bug Fixes
+
+* **agents:** review what work discloses to its audience ([#137](https://github.com/lexedwards/daedalus/issues/137)) ([d74184f](https://github.com/lexedwards/daedalus/commit/d74184fce3d466e73762e0ef9730501c071aca74)), closes [#131](https://github.com/lexedwards/daedalus/issues/131)
+
+
+### Maintenance
+
+* **skills:** add a local skill for shipping plugin changes ([#135](https://github.com/lexedwards/daedalus/issues/135)) ([96b0b72](https://github.com/lexedwards/daedalus/commit/96b0b72c4a9ffec62d8203f37ab2db766b9be125)), closes [#132](https://github.com/lexedwards/daedalus/issues/132)
+
 ## [1.1.0](https://github.com/lexedwards/daedalus/compare/v1.0.1...v1.1.0) (2026-12-26)
 
 
