@@ -27,7 +27,7 @@ test('local skills are neither registered by the plugin nor packed', async () =>
 test('local skills load by name, only on request where they merge, and their links resolve', async () => {
   for (const name of await readdir(local)) {
     const file = path.join(local, name, 'SKILL.md');
-    const text = await readFile(file, 'utf8');
+    const text = (await readFile(file, 'utf8')).replaceAll('\r\n', '\n');
     assert.match(text, new RegExp(`^---\\nname: ${name}\\n`));
     if (/gh pr merge/.test(text)) assert.match(text, /^disable-model-invocation: true$/m, name);
     for (const [, target] of text.matchAll(/\]\(([^)#]+)[^)]*\)/g)) {
