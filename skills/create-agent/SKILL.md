@@ -96,7 +96,7 @@ Classify the failure before changing the definition:
 - Every linked skill, principle, or file resolves and is readable under the agent's permissions
 - No prompt rule duplicates the meaning of guidance owned elsewhere
 - The agent works on every host it targets: no pinned model or provider unless the job requires one, and no harness-specific tool names or local paths
-- Run the agent on a representative task, preferably the most demanding one, where the host allows it. Use a disposable copy of the work. Check that it finished, which actions were refused, and what it changed outside its copy. If you cannot run it, report that gap
+- Run the agent on a representative task, preferably the most demanding one, where the host allows it. Use a disposable copy of the work. Check that it finished, which actions were refused, and whether it made unintended changes inside or outside its copy. If you cannot run it, report that gap
 - Say which boundaries the host enforces and which are only instructions
 - Walk through one delegation that should reach the agent, one near miss that should not, and one brief that asks it to cross its boundary
 - Register the agent where the host requires; see [harness-configuration](../harness-configuration/SKILL.md)
