@@ -14,6 +14,7 @@ Do not invent build steps, test steps, or coding conventions that are not actual
 
 - Main content is Markdown.
 - Skills live under `skills/<skill-name>/`.
+- `.agents/skills/` holds skills for maintaining this repository, such as `ship-plugin-change`. They are not part of the plugin and are not packed.
 - A skill's primary file is `SKILL.md` in uppercase.
 - Agent definitions live under `agents/` as Markdown files with YAML frontmatter.
 - `.markdownlint.yaml` defines Markdown style.
