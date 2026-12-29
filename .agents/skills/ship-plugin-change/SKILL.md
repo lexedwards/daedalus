@@ -42,11 +42,14 @@ bun .agents/skills/ship-plugin-change/scripts/live-agent.mjs --plugin <worktree>
 | `--model <id>` | Model for the run. Default: the host's choice |
 | `--timeout <seconds>` | Limit for the run. Default: 1500 |
 
-It prints JSON with the agent's first message, its commands, every tool call that did not complete, and its final report. It exits with 1 when the run fails or the agent never starts.
+It prints JSON with the agent's commands, every tool call that did not complete, its final report, and any text the host added before the brief. It exits with 1 when the run or the agent fails, when the agent returns no report, when it did not receive the brief as written, or when configuration that applies to `--cwd` overrides the agent under test.
+
+> [!WARNING]
+> The private server isolates configuration, not access. The branch and the agent run as you, with your GitHub login and environment. Use it only for code you trust, and prefer a login that can only read, through `GH_CONFIG_DIR` or `GH_TOKEN`.
 
 Check that:
 
-- The first message is exactly the brief.
-- The agent completed the task, and no refusal blocked it.
+- `addedBeforeBrief` is empty for the agents that judge work: `peer-reviewer`, `adversarial`, and `security-analyst`. Other delegated agents receive OpenCode's subagent line.
+- The agent completed the task, and nothing in `incomplete` blocked it.
 - The clone's branch, files, and refs are unchanged, and nothing was posted to GitHub.
 - The report is right. Compare it with what you know about the work, not only with its tone.

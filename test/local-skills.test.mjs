@@ -4,7 +4,7 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'bun:test';
-import { summarize } from '../.agents/skills/ship-plugin-change/scripts/live-agent.mjs';
+import { checkAgent, findSession, parseEvents, summarize } from '../.agents/skills/ship-plugin-change/scripts/live-agent.mjs';
 import { readSkills } from '../plugins/skills.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -36,21 +36,74 @@ test('local skills load by name, only on request where they merge, and their lin
   }
 });
 
-test('a live check reports the brief, commands, refusals, and final report', () => {
-  const summary = summarize({
-    info: { id: 'ses_1', agent: 'peer-reviewer' },
-    messages: [
-      { type: 'user', text: 'Review #12.' },
-      { type: 'assistant', content: [
-        { type: 'text', text: 'Looking.' },
-        { type: 'tool', state: { status: 'completed', input: { command: 'git log' } } },
-        { type: 'tool', state: { status: 'error', input: { command: 'git push' }, error: { message: 'Permission denied: shell' } } },
-      ] },
-      { type: 'assistant', content: [{ type: 'text', text: '## Summary' }] },
-    ],
-  });
-  assert.equal(summary.firstMessage, 'Review #12.');
+const launch = (agent, id, status = 'completed') => ({
+  type: 'tool_use', sessionID: 'ses_parent',
+  part: { tool: 'subagent', state: { status, input: { agent }, output: `Working (sessionID: ${id}).` } },
+});
+const start = { type: 'step_start', sessionID: 'ses_parent' };
+
+test('a live check follows only the launch made by its own run', () => {
+  const mention = { type: 'text', sessionID: 'ses_parent', part: { text: 'See ses_old, by peer-reviewer.' } };
+  const events = parseEvents([start, mention, launch('peer-reviewer', 'ses_child')].map((event) => JSON.stringify(event)).join('\n'));
+  assert.deepEqual(findSession(events, 'peer-reviewer', false), { id: 'ses_child', parentID: 'ses_parent' });
+  assert.deepEqual(findSession([start], 'orchestrator', true), { id: 'ses_parent' });
+  for (const invalid of [
+    [],
+    [start, mention],
+    [start, launch('minion', 'ses_child')],
+    [start, launch('peer-reviewer', 'ses_child', 'error')],
+    [start, launch('peer-reviewer', 'ses_a'), launch('peer-reviewer', 'ses_b')],
+    [start, { type: 'error', sessionID: 'ses_parent', error: { message: 'Model unavailable' } }],
+  ]) assert.throws(() => findSession(invalid, 'peer-reviewer', false));
+});
+
+const run = { agent: 'peer-reviewer', parentID: 'ses_parent', brief: 'Review #12.' };
+const finished = () => ({
+  info: { id: 'ses_child', agent: 'peer-reviewer', parentID: 'ses_parent', outcome: 'succeeded' },
+  messages: [
+    { type: 'user', text: 'Review #12.' },
+    { type: 'assistant', finish: 'tool-calls', content: [
+      { type: 'text', text: 'Looking.' },
+      { type: 'tool', state: { status: 'completed', input: { command: 'git log' } } },
+      { type: 'tool', state: { status: 'error', input: { command: 'git push' }, error: { message: 'Permission denied: shell' } } },
+    ] },
+    { type: 'assistant', finish: 'stop', content: [{ type: 'text', text: '## Summary' }] },
+    { type: 'idle', outcome: 'succeeded' },
+  ],
+});
+
+test('a live check reports commands, refusals, the final report, and text added to the brief', () => {
+  const summary = summarize(finished(), run);
+  assert.equal(summary.addedBeforeBrief, '');
   assert.deepEqual(summary.commands, ['git log', 'git push']);
   assert.deepEqual(summary.incomplete.map((call) => call.input.command), ['git push']);
   assert.equal(summary.report, '## Summary');
+  const prefixed = finished();
+  prefixed.messages[0].text = 'A host line.\nReview #12.';
+  assert.equal(summarize(prefixed, run).addedBeforeBrief, 'A host line.');
+});
+
+test('a live check rejects a failed, unfinished, silent, or unrelated session', () => {
+  for (const [expected, change] of [
+    [/did not finish/, (session) => { session.info.outcome = 'failed'; }],
+    [/did not finish/, (session) => { session.messages[2].finish = 'error'; }],
+    [/did not finish/, (session) => { session.messages[3].error = { message: 'HTTP 400' }; }],
+    [/did not finish/, (session) => { session.messages.splice(2, 1); }],
+    [/no report/, (session) => { session.messages[2].content = []; }],
+    [/does not belong/, (session) => { session.info.parentID = 'ses_other'; }],
+    [/does not belong/, (session) => { session.info.agent = 'minion'; }],
+    [/brief as written/, (session) => { session.messages[0].text = 'Review something else.'; }],
+  ]) {
+    const session = finished();
+    change(session);
+    assert.throws(() => summarize(session, run), expected);
+  }
+});
+
+test('a live check rejects an agent that did not come unchanged from the worktree', () => {
+  const agent = { id: 'peer-reviewer', system: '# Peer Reviewer\n', permissions: [{ action: 'shell', resource: '*', effect: 'allow' }] };
+  checkAgent(agent, structuredClone(agent), '\n# Peer Reviewer\n');
+  assert.throws(() => checkAgent({ ...agent, permissions: [] }, agent, agent.system), /overrides/);
+  assert.throws(() => checkAgent(agent, agent, '# Another prompt'), /prompt from the plugin worktree/);
+  assert.throws(() => checkAgent(undefined, agent, agent.system), /not registered/);
 });
