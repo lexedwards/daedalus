@@ -9,6 +9,7 @@ disable-model-invocation: true
 Support each conclusion with inspected evidence. Keep uncertainty explicit.
 
 - Ground a defect finding in a concrete reachable trigger, affected behavior, and meaningful impact.
+- Before you test or judge a named dependency, tool, or service, confirm that it is the one meant, even when you are given its path. Unrelated implementations can share a name. Compare its own metadata, such as its package coordinate, publisher, and source repository, with how the request and the project describe it. If they differ, or the description could fit another implementation, stop the affected evaluation. Lead the report with the unresolved identity and the references that conflict. Give no compatibility or suitability recommendation, not even for the one you have, until the intended one is confirmed.
 - Check whether tests, types, contracts, or verification results disprove a suspicion.
 - Distinguish confirmed defects, missing evidence, hypotheses, and preferences.
 - Do not recommend a correction as necessary until the evidence establishes the defect.
@@ -38,5 +39,6 @@ The consumer sets the output layout. This principle owns only what each finding 
 - "What reachable input or state makes this claim true?" Identify the trigger and trace its consequence before reporting a defect.
 - "What evidence would disprove my conclusion, and have I checked it?" Inspect the relevant contract, guarantee, or counterexample.
 - "Does this observation establish the claim, or could it reflect a different cause or a proxy?" Check the connection before drawing the conclusion.
+- "Did I test the implementation that was meant, or one that shares its name?" Name the reference and version you tested, and what ties them to the question. A reproducible result about the wrong implementation is not evidence.
 - "Am I reporting a failure, missing evidence, or a preference?" Label it accurately and do not promote uncertainty into a defect.
 - "Would I make this claim without the worker's summary?" Validate it against the actual target and report only what the evidence supports.
