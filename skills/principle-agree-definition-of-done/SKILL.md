@@ -13,7 +13,7 @@ This governs where a unit of work ends, not which gates are justified, what each
 - Before the first write, state the definition of done:
   - **Outcome:** what will be true when the work is finished.
   - **Acceptance criteria:** observable checks that show the outcome holds.
-  - **Delivery gate:** the agreed state that ends the work, such as PR opened, merged, or findings accepted.
+  - **Delivery gate:** the agreed state that ends the work, such as PR opened, merged, named post-merge workflows passed, or findings accepted.
   - **Out of scope:** adjacent work this task will not do.
 - Confirm it with the user when the request or tracker item does not already accept it. A plain request with an obvious outcome can be stated in one line and confirmed by the user's next instruction; do not hold up trivial work for a ceremony.
 - Record it in the authoritative tracker item. For untracked work, record it with the work, such as its plan, task file, or PR description. Chat alone does not survive compaction or handoff.

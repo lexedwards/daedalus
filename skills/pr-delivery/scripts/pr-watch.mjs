@@ -40,7 +40,7 @@ The overall verdict is act, then wait, then blocked, then done (done only when e
 Output:
   One JSON report on stdout: { repo, checkedAt, verdict, settled, pullRequests: [...] },
   plus { timedOut, polls } with --wait. settled is true when --wait would stop.
-  Each pull request carries its state, head SHA, base, checks, threads, verdict, and reasons.
+  Each pull request carries its state, head SHA, merge SHA once merged, base, checks, threads, verdict, and reasons.
   Errors go to stderr.
 
 Exit status:
@@ -62,7 +62,7 @@ const FAILED_CONCLUSIONS = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION
 const FAILED_STATES = new Set(['FAILURE', 'ERROR']);
 const PENDING_STATES = new Set(['PENDING', 'EXPECTED']);
 
-function parseSeconds(flag, value) {
+export function parseSeconds(flag, value) {
   const seconds = Number(value);
   if (value === undefined || value === '' || !Number.isFinite(seconds) || seconds < 0) {
     throw new WatchError(`${flag} needs a non-negative number of seconds`, EXIT.USAGE);
@@ -93,7 +93,7 @@ export function parseArgs(argv) {
 }
 
 const PR_FIELDS = `number url title state isDraft headRefName headRefOid baseRefName
-  mergeable mergeStateStatus reviewDecision
+  mergeable mergeStateStatus reviewDecision mergeCommit { oid }
   reviewThreads(first: 100) { totalCount pageInfo { hasNextPage } nodes { isResolved isOutdated path } }
   commits(last: 1) { nodes { commit { oid statusCheckRollup { state
     contexts(first: 100) { pageInfo { hasNextPage } nodes { __typename
@@ -140,6 +140,7 @@ export function parsePullRequest(node) {
     base: node.baseRefName,
     head: node.headRefName,
     headSha: node.headRefOid ?? commit?.oid ?? null,
+    mergeSha: node.mergeCommit?.oid ?? null,
     mergeable: node.mergeable,
     mergeStateStatus: node.mergeStateStatus,
     reviewDecision: node.reviewDecision ?? null,
@@ -209,7 +210,7 @@ export function runGh(args, { env = process.env } = {}) {
   });
 }
 
-function ghFailure(result) {
+export function ghFailure(result) {
   const detail = result.stderr.trim() || result.stdout.trim();
   if (result.code === 4 || /gh auth login|not logged in|authentication required/i.test(detail)) {
     return new WatchError('gh is not authenticated; run `gh auth login` or set GH_TOKEN', EXIT.GH_UNAUTHENTICATED);

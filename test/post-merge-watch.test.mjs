@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, test } from 'bun:test';
+import { EXIT, main as prMain } from '../skills/pr-delivery/scripts/pr-watch.mjs';
+import { main } from '../skills/pr-delivery/scripts/post-merge-watch.mjs';
+
+const script = fileURLToPath(new URL('../skills/pr-delivery/scripts/post-merge-watch.mjs', import.meta.url));
+const sha = 'a'.repeat(40);
+
+function workflowRun(overrides = {}) {
+  return {
+    id: 1, run_number: 1, run_attempt: 1, event: 'push', head_sha: sha, status: 'completed', conclusion: 'success',
+    html_url: 'https://github.com/o/r/actions/runs/1', ...overrides,
+  };
+}
+
+// Answers as the forge does. Each workflow maps to one list of runs per poll, and the last list repeats.
+function forge(workflows, jobs = {}) {
+  const polls = {};
+  return async (args) => {
+    const endpoint = new URL(args.find((arg) => arg.startsWith('repos/')), 'https://api.github.com/');
+    const jobsOf = /\/actions\/runs\/(\d+)\/jobs$/.exec(endpoint.pathname)?.[1];
+    if (jobsOf) return { code: 0, stdout: JSON.stringify({ jobs: jobs[jobsOf] ?? [] }), stderr: '' };
+
+    const file = /\/actions\/workflows\/([^/]+)\/runs$/.exec(endpoint.pathname)[1];
+    if (!workflows[file]) return { code: 1, stdout: '{"message":"Not Found"}', stderr: 'gh: Not Found (HTTP 404)' };
+    polls[file] = (polls[file] ?? 0) + 1;
+    const runs = workflows[file][Math.min(polls[file], workflows[file].length) - 1].filter((run) => (
+      run.head_sha === endpoint.searchParams.get('head_sha') && run.event === endpoint.searchParams.get('event')
+    ));
+    return { code: 0, stdout: JSON.stringify({ total_count: runs.length, workflow_runs: runs }), stderr: '' };
+  };
+}
+
+async function check(args, run) {
+  let now = 0;
+  const stdout = { text: '', write(chunk) { this.text += chunk; } };
+  const stderr = { text: '', write(chunk) { this.text += chunk; } };
+  const exitCode = await main(['--repo', 'o/r', '--sha', sha, ...args], {
+    stdout, stderr, run, sleep: async (seconds) => { now += seconds * 1000; }, clock: () => now,
+  });
+  return { exitCode, error: stderr.text, report: stdout.text ? JSON.parse(stdout.text) : undefined, seconds: now / 1000 };
+}
+
+describe('run states', () => {
+  const cases = [
+    ['success', {}, 'successful', 'done'],
+    ['queued', { status: 'queued', conclusion: null }, 'pending', 'wait'],
+    ['running', { status: 'in_progress', conclusion: null }, 'pending', 'wait'],
+    ['failure', { conclusion: 'failure' }, 'failed', 'act'],
+    ['run that timed out', { conclusion: 'timed_out' }, 'failed', 'act'],
+    ['invalid workflow', { conclusion: 'startup_failure' }, 'failed', 'act'],
+    ['cancellation', { conclusion: 'cancelled' }, 'cancelled', 'act'],
+    ['skipped run', { conclusion: 'skipped' }, 'skipped', 'act'],
+    ['deployment that needs approval', { status: 'waiting', conclusion: null }, 'awaiting-approval', 'blocked'],
+    ['conclusion the script does not know', { conclusion: 'surprise' }, 'failed', 'act'],
+  ];
+  for (const [name, fields, state, verdict] of cases) {
+    test(`${name} is ${state}, verdict ${verdict}`, async () => {
+      const { exitCode, report } = await check(['ci.yml'], forge({ 'ci.yml': [[workflowRun(fields)]] }));
+      assert.equal(exitCode, EXIT.OK);
+      assert.deepEqual([report.workflows[0].state, report.workflows[0].verdict, report.verdict], [state, verdict, verdict]);
+    });
+  }
+
+  test('names the jobs that failed and those a successful run skipped', async () => {
+    const jobs = {
+      1: [{ name: 'Checks', conclusion: 'success' }, { name: 'Deploy', conclusion: 'skipped' }],
+      2: [{ name: 'Publish', conclusion: 'failure' }, { name: 'Notify', conclusion: 'skipped' }],
+    };
+    const { report } = await check(['ci.yml', 'release.yml'], forge({
+      'ci.yml': [[workflowRun()]], 'release.yml': [[workflowRun({ id: 2, conclusion: 'failure' })]],
+    }, jobs));
+    assert.deepEqual(report.workflows.map(({ failedJobs, skippedJobs }) => [failedJobs, skippedJobs]), [
+      [[], ['Deploy']], [['Publish'], ['Notify']],
+    ]);
+  });
+});
+
+describe('matching runs to the merge', () => {
+  test('ignores runs of another revision or another trigger', async () => {
+    const runs = [
+      workflowRun({ id: 1, head_sha: 'b'.repeat(40) }),
+      workflowRun({ id: 2, event: 'pull_request' }),
+      workflowRun({ id: 3, event: 'workflow_run', conclusion: 'failure' }),
+    ];
+    const push = await check(['deploy.yml'], forge({ 'deploy.yml': [runs] }));
+    assert.equal(push.report.workflows[0].state, 'not-created');
+    const chained = await check(['deploy.yml@workflow_run'], forge({ 'deploy.yml': [runs] }));
+    assert.deepEqual([chained.report.workflows[0].state, chained.report.workflows[0].runId], ['failed', 3]);
+  });
+
+  test('uses the newest run when a workflow ran more than once', async () => {
+    const runs = [workflowRun({ id: 1, run_number: 8, conclusion: 'failure' }), workflowRun({ id: 2, run_number: 9 })];
+    const { report } = await check(['ci.yml'], forge({ 'ci.yml': [runs] }));
+    assert.deepEqual([report.workflows[0].state, report.workflows[0].runId], ['successful', 2]);
+  });
+});
+
+describe('waiting', () => {
+  const running = workflowRun({ status: 'in_progress', conclusion: null });
+
+  test('a merged PR is done, and its delayed release workflow is then caught failing', async () => {
+    const stdout = { text: '', write(chunk) { this.text += chunk; } };
+    await prMain(['--repo', 'o/r', '7'], {
+      stdout, run: async () => ({ code: 0, stdout: JSON.stringify({ data: { repository: { pr0: { number: 7, state: 'MERGED', mergeCommit: { oid: sha } } } } }), stderr: '' }),
+    });
+    const [pr] = JSON.parse(stdout.text).pullRequests;
+    assert.deepEqual([pr.verdict, pr.mergeSha], ['done', sha]);
+
+    const { exitCode, report, seconds } = await check(['--wait', '--interval', '30', 'release.yml'], forge({
+      'release.yml': [[], [], [running], [workflowRun({ conclusion: 'failure' })]],
+    }));
+    assert.equal(exitCode, EXIT.OK);
+    assert.deepEqual([report.workflows[0].state, report.verdict, report.polls, seconds], ['failed', 'act', 4, 90]);
+  });
+
+  test('a run that never appears becomes absent after the allowed time', async () => {
+    const { report, seconds } = await check(['--wait', '--interval', '60', '--appear-within', '150', 'deploy.yml'], forge({ 'deploy.yml': [[]] }));
+    assert.deepEqual([report.workflows[0].state, report.verdict, seconds], ['absent', 'act', 150]);
+  });
+
+  test('a single check reports a missing run as absent only when no time is allowed', async () => {
+    const empty = () => forge({ 'deploy.yml': [[]] });
+    assert.equal((await check(['deploy.yml'], empty())).report.verdict, 'wait');
+    assert.equal((await check(['--appear-within', '0', 'deploy.yml'], empty())).report.workflows[0].state, 'absent');
+  });
+
+  test('reports a failure at once while another workflow is still running', async () => {
+    const { report } = await check(['--wait', 'ci.yml', 'deploy.yml'], forge({
+      'ci.yml': [[running]], 'deploy.yml': [[workflowRun({ conclusion: 'failure' })]],
+    }));
+    assert.deepEqual([report.polls, report.workflows.map((item) => item.state)], [1, ['pending', 'failed']]);
+  });
+
+  test('waits for every workflow before it reports success', async () => {
+    const { report } = await check(['--wait', 'ci.yml', 'deploy.yml'], forge({
+      'ci.yml': [[workflowRun()]], 'deploy.yml': [[running], [workflowRun()]],
+    }));
+    assert.deepEqual([report.verdict, report.polls], ['done', 2]);
+  });
+
+  test('stops at the timeout with its own exit status', async () => {
+    const { exitCode, report, seconds } = await check(['--wait', '--interval', '40', '--timeout', '100', 'ci.yml'], forge({ 'ci.yml': [[running]] }));
+    assert.deepEqual([exitCode, report.timedOut, report.verdict, seconds], [EXIT.TIMEOUT, true, 'wait', 100]);
+  });
+});
+
+describe('errors', () => {
+  test('a workflow that does not exist is an error, not an absent run', async () => {
+    const { exitCode, error, report } = await check(['typo.yml'], forge({}));
+    assert.deepEqual([exitCode, report], [EXIT.ERROR, undefined]);
+    assert.match(error, /typo\.yml.*Not Found/);
+  });
+
+  test('usage errors have their own exit status', async () => {
+    for (const args of [[], ['CI'], ['ci.yml', '--sha', 'abc123'], ['ci.yml', '--interval', 'soon'], ['ci.yml', '--unknown']]) {
+      assert.equal((await check(args, forge({}))).exitCode, EXIT.USAGE, args.join(' '));
+    }
+  });
+});
+
+describe('CLI with a fake gh', () => {
+  const directories = [];
+  afterEach(async () => { await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true }))); });
+
+  async function runCli(gh) {
+    const bin = await mkdtemp(path.join(os.tmpdir(), 'post-merge-watch-'));
+    directories.push(bin);
+    if (gh) {
+      await writeFile(path.join(bin, 'gh'), `#!/bin/sh\n${gh}\n`);
+      await chmod(path.join(bin, 'gh'), 0o755);
+    }
+    return new Promise((resolve) => {
+      const child = spawn(process.execPath, [script, '--repo', 'o/r', '--sha', sha, 'ci.yml'], { cwd: os.tmpdir(), env: { PATH: bin, HOME: os.tmpdir() } });
+      let stdout = '';
+      child.stdout.on('data', (chunk) => { stdout += chunk; });
+      child.on('close', (code) => resolve({ code, stdout }));
+    });
+  }
+
+  test('prints one JSON report from outside the skill directory', async () => {
+    const { code, stdout } = await runCli(`echo '${JSON.stringify({ workflow_runs: [workflowRun({ status: 'queued', conclusion: null })] })}'`);
+    assert.equal(code, EXIT.OK);
+    assert.deepEqual([JSON.parse(stdout).sha, JSON.parse(stdout).verdict], [sha, 'wait']);
+  });
+
+  test('reports a missing or unauthenticated gh with its own exit status', async () => {
+    assert.equal((await runCli()).code, EXIT.GH_MISSING);
+    assert.equal((await runCli('echo "please run: gh auth login" >&2; exit 4')).code, EXIT.GH_UNAUTHENTICATED);
+  });
+});

@@ -58,7 +58,7 @@ Before publishing, make a reviewer-relevance pass: keep detail that helps assess
 Opening a PR does not end the work when the agreed delivery gate is later. Keep working the PR toward that gate within the original scope:
 
 1. After opening or updating a PR, check required checks, conflicts, and review threads at the current head. Repeat after each change until a stop condition holds:
-   - The PR is merged or closed.
+   - The PR is closed, or it is merged and the gate includes no post-merge workflow. Otherwise, [verify after the merge](#verify-after-the-merge).
    - The next gate needs another actor, such as a human approval or merge authorization.
    - An idle bound agreed with the user expires.
 2. Wait with what the harness offers, such as scheduled or background checks or forge events, rather than repeated manual polling. If it offers none, report the exact state, what to watch, and the next expected event, then hand back.
@@ -75,7 +75,7 @@ List a stack root first. A background `--wait` run exits when something needs at
 - `act`: triage the listed reasons as below.
 - `wait`: keep waiting. A `--wait` timeout (exit 3) counts against the idle bound.
 - `blocked`: stop and report the named gate.
-- `done`: that PR's follow-through ends. Treat a merged parent as a stack change.
+- `done`: no more work on that PR. If it merged, [verify after the merge](#verify-after-the-merge) when the gate includes it. Treat a merged parent as a stack change.
 - Exit 4 or 5: `gh` is missing or not authenticated. Report it rather than working around it.
 
 Before pushing a correction, check that [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md) covers it; a gate set only by project default does not.
@@ -87,6 +87,35 @@ Triage each finding as follows:
 - After a push, rebase, or base change, refresh affected evidence under the integration principle. Recheck descendant diffs and checks after stack changes.
 - Merge only when explicitly authorized and the project's gates are met. Follow the sequencing principle and the forge's supported stack or merge-queue procedure; do not merge a child into an unmerged parent merely to clear the queue.
 
+## Verify After the Merge
+
+A merge shows that the change is integrated, not that the release, deployment, or integration checks it starts have passed.
+
+**Before the merge,** decide which post-merge workflows belong to the delivery gate, and record them in the definition of done:
+
+- Read the workflow files for what a merge to the default branch starts, including workflows that another workflow starts. Include one when the agreed outcome depends on it, such as the release that publishes the change. Leave the rest out.
+- Check path filters and conditions against the diff, so that you expect only runs that should exist.
+- If none is relevant, say so. The gate then ends at the merge.
+
+**After the merge,** watch only those workflows, for the merged revision. On GitHub, use the bundled watcher, with the `mergeSha` that `pr-watch.mjs` reports. Run it with `--help` for states, options, and exit statuses.
+
+```bash
+node scripts/post-merge-watch.mjs --sha <merge-sha> [--repo <owner/name>] [--wait] [--appear-within <seconds>] [--timeout <seconds>] <workflow-file>[@<event>]...
+```
+
+Run `--wait` in the background, and continue independent work that does not rely on the result. Act on each state:
+
+- `successful`: check that `skippedJobs` names no job the outcome needs. That workflow's part of the gate is then met.
+- `failed`: read the failing job's log, and report the cause and the next step at once. Do not wait for the other workflows.
+- `cancelled`: find out whether a run for a newer revision replaced it. If that revision contains this change, watch its run instead.
+- `skipped` or `absent`: compare the trigger, filters, and conditions with what you expected. Correct a wrong expectation in the record. Otherwise, report a blocker.
+- `awaiting-approval`: report who or what must approve.
+- Timeout (exit 3): report the run as still pending, with its link, and hand back. Do not extend the wait without a new bound.
+
+After you report a workflow, watch the remaining ones without it.
+
+Permission to merge covers only the merge. Re-running a workflow, opening a corrective PR, publishing, and deploying each need their own authority under [act-on-explicit-authority](../principle-act-on-explicit-authority/SKILL.md). Diagnosing is always allowed.
+
 ## Output
 
-Report the PR links, dependency order, reached delivery state, verified revision, outstanding gates, and the stop condition that ended follow-through. If publication fails, report the preserved branch and commits instead of claiming delivery.
+Report the PR links, dependency order, reached delivery state, verified revision, the result of each post-merge workflow in the gate, outstanding gates, and the stop condition that ended follow-through. If publication fails, report the preserved branch and commits instead of claiming delivery.
