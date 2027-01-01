@@ -38,6 +38,7 @@ States and their verdicts:
   pending            wait     The run is queued or in progress.
   not-created        wait     No matching run yet, within the allowed time.
   unknown            wait     The state, or the jobs of a successful run, could not be read; see error.
+                              lastKnown is an earlier state, for diagnosis only.
   awaiting-approval  blocked  The run waits for a person, such as a deployment approval.
   successful         done     The run succeeded. Check skippedJobs for a job you expected to run.
 The overall verdict is act, then wait, then blocked, then done.
@@ -173,7 +174,7 @@ async function checkAll(options, { repo, mayStillAppear, request, requestTimeout
     }
     return { ...item, verdict: VERDICTS[result.state], ...result };
   }));
-  if (errors.length && !workflows.some((item) => item.verdict === 'act')) throw errors[0];
+  if (errors.length && !workflows.some((item) => ['act', 'blocked'].includes(item.verdict))) throw errors[0];
   return workflows;
 }
 
@@ -190,13 +191,15 @@ export async function watch(options, { run: request = runGh, sleep = defaultSlee
     throw deadline.aborted ? new WatchError('timed out before the repository was resolved', EXIT.TIMEOUT) : error;
   }
 
-  let last;
+  let last = [];
   for (let polls = 1; ; polls += 1) {
     const mayStillAppear = elapsed() < options.appearWithin;
-    let workflows = await checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline });
-    if (deadline.aborted && last) {
-      workflows = workflows.map((item, index) => (item.state === 'unknown' ? last.workflows[index] : item));
-    }
+    const current = await checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline });
+    // An earlier state helps a diagnosis. It is never proof, because a newer run or attempt may exist.
+    const workflows = current.map((item, index) => {
+      const lastKnown = last[index]?.state === 'unknown' ? last[index].lastKnown : last[index];
+      return item.state === 'unknown' && lastKnown ? { ...item, lastKnown } : item;
+    });
     const verdicts = workflows.map((item) => item.verdict);
     const report = {
       repo,
@@ -215,7 +218,7 @@ export async function watch(options, { run: request = runGh, sleep = defaultSlee
     const untilAbsent = options.appearWithin > elapsed() ? options.appearWithin - elapsed() : Infinity;
     await sleep(Math.max(0, Math.min(options.interval, options.timeout - elapsed(), untilAbsent)));
     if (expired()) return { report: { ...report, timedOut: true, polls }, exitCode: EXIT.TIMEOUT };
-    last = report;
+    last = workflows;
   }
 }
 

@@ -198,12 +198,36 @@ describe('waiting', () => {
     }
   });
 
-  test('keeps the last known state when the deadline cuts a check short', async () => {
+  test('reports the last known state separately when the deadline cuts a check short', async () => {
     let polls = 0;
     const answers = forge({ 'ci.yml': [[running]] });
     const run = (args, { signal }) => ((polls += 1) > 1 ? hang(signal) : answers(args));
     const { exitCode, report } = await check(['--wait', '--interval', '0', '--timeout', '0.2', 'ci.yml'], run);
-    assert.deepEqual([exitCode, report.workflows[0].state, report.workflows[0].runId], [EXIT.TIMEOUT, 'pending', 1]);
+    const [item] = report.workflows;
+    assert.deepEqual([exitCode, item.state, item.lastKnown.state, item.lastKnown.runId], [EXIT.TIMEOUT, 'unknown', 'pending', 1]);
+  });
+
+  test('never lets an earlier success stand in for a newer attempt that was not verified', async () => {
+    const answers = forge({
+      'release.yml': [[workflowRun()], [workflowRun({ run_attempt: 2 })]],
+      'ci.yml': [[workflowRun({ id: 2, status: 'in_progress', conclusion: null })], [workflowRun({ id: 2 })]],
+    });
+    let releaseJobs = 0;
+    const run = (args, { signal }) => (
+      args.some((arg) => arg.includes('/runs/1/jobs')) && (releaseJobs += 1) > 1 ? hang(signal) : answers(args)
+    );
+    const { exitCode, report } = await check(['--wait', '--interval', '0', '--timeout', '0.2', 'release.yml', 'ci.yml'], run);
+    const [release, ci] = report.workflows;
+    assert.deepEqual([exitCode, report.verdict, report.timedOut], [EXIT.TIMEOUT, 'wait', true]);
+    assert.deepEqual([release.state, release.attempt, release.lastKnown.state, release.lastKnown.attempt], ['unknown', 2, 'successful', 1]);
+    assert.equal(ci.state, 'successful');
+  });
+
+  test('reports a needed approval when another workflow cannot be read', async () => {
+    const answers = forge({ 'deploy.yml': [[workflowRun({ status: 'waiting', conclusion: null })]] });
+    const run = async (args) => (args.some((arg) => arg.includes('/ci.yml/')) ? { code: 1, stdout: '', stderr: 'connection reset' } : answers(args));
+    const { exitCode, report } = await check(['--wait', 'ci.yml', 'deploy.yml'], run);
+    assert.deepEqual([exitCode, report.workflows.map((item) => item.state)], [EXIT.OK, ['unknown', 'awaiting-approval']]);
   });
 
   test('accepts a fractional timeout', async () => {
