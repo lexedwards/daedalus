@@ -13,7 +13,7 @@ const sha = 'a'.repeat(40);
 
 function workflowRun(overrides = {}) {
   return {
-    id: 1, run_number: 1, run_attempt: 1, event: 'push', head_sha: sha, status: 'completed', conclusion: 'success',
+    id: 1, run_number: 1, run_attempt: 1, event: 'push', head_branch: 'main', head_sha: sha, status: 'completed', conclusion: 'success',
     html_url: 'https://github.com/o/r/actions/runs/1', ...overrides,
   };
 }
@@ -24,13 +24,19 @@ function forge(workflows, jobs = {}) {
   return async (args) => {
     const endpoint = new URL(args.find((arg) => arg.startsWith('repos/')), 'https://api.github.com/');
     const jobsOf = /\/actions\/runs\/(\d+)\/jobs$/.exec(endpoint.pathname)?.[1];
-    if (jobsOf) return { code: 0, stdout: JSON.stringify({ jobs: jobs[jobsOf] ?? [] }), stderr: '' };
+    if (jobsOf) {
+      const all = jobs[jobsOf] ?? [];
+      const pages = Array.from({ length: Math.max(1, Math.ceil(all.length / 100)) }, (_, page) => ({ jobs: all.slice(page * 100, (page + 1) * 100) }));
+      const body = args.includes('--paginate') && args.includes('--slurp') ? pages : pages[0];
+      return { code: 0, stdout: JSON.stringify(body), stderr: '' };
+    }
 
     const file = /\/actions\/workflows\/([^/]+)\/runs$/.exec(endpoint.pathname)[1];
     if (!workflows[file]) return { code: 1, stdout: '{"message":"Not Found"}', stderr: 'gh: Not Found (HTTP 404)' };
     polls[file] = (polls[file] ?? 0) + 1;
     const runs = workflows[file][Math.min(polls[file], workflows[file].length) - 1].filter((run) => (
       run.head_sha === endpoint.searchParams.get('head_sha') && run.event === endpoint.searchParams.get('event')
+      && [null, run.head_branch].includes(endpoint.searchParams.get('branch'))
     ));
     return { code: 0, stdout: JSON.stringify({ total_count: runs.length, workflow_runs: runs }), stderr: '' };
   };
@@ -40,7 +46,7 @@ async function check(args, run) {
   let now = 0;
   const stdout = { text: '', write(chunk) { this.text += chunk; } };
   const stderr = { text: '', write(chunk) { this.text += chunk; } };
-  const exitCode = await main(['--repo', 'o/r', '--sha', sha, ...args], {
+  const exitCode = await main(['--repo', 'o/r', '--sha', sha, '--branch', 'main', ...args], {
     stdout, stderr, run, sleep: async (seconds) => { now += seconds * 1000; }, clock: () => now,
   });
   return { exitCode, error: stderr.text, report: stdout.text ? JSON.parse(stdout.text) : undefined, seconds: now / 1000 };
@@ -81,7 +87,26 @@ describe('run states', () => {
   });
 });
 
+test('finds a skipped job beyond the first page of jobs', async () => {
+  const matrix = Array.from({ length: 100 }, (_, index) => ({ name: `Test ${index}`, conclusion: 'success' }));
+  const { report } = await check(['ci.yml'], forge({ 'ci.yml': [[workflowRun()]] }, { 1: [...matrix, { name: 'Publish', conclusion: 'skipped' }] }));
+  assert.deepEqual(report.workflows[0].skippedJobs, ['Publish']);
+});
+
 describe('matching runs to the merge', () => {
+  test('ignores a newer run of the same commit on another branch', async () => {
+    const runs = [workflowRun({ id: 1, conclusion: 'failure' }), workflowRun({ id: 2, run_number: 2, head_branch: 'staging' })];
+    const { report } = await check(['ci.yml'], forge({ 'ci.yml': [runs] }));
+    assert.deepEqual([report.workflows[0].state, report.workflows[0].runId], ['failed', 1]);
+  });
+
+  test('never accepts a finished chained run as proof, because it may belong to another merge', async () => {
+    for (const conclusion of ['success', 'failure']) {
+      const { report } = await check(['deploy.yml@workflow_run'], forge({ 'deploy.yml': [[workflowRun({ event: 'workflow_run', conclusion })]] }));
+      assert.deepEqual([report.workflows[0].state, report.workflows[0].conclusion, report.verdict], ['unlinked', conclusion, 'act']);
+    }
+  });
+
   test('ignores runs of another revision or another trigger', async () => {
     const runs = [
       workflowRun({ id: 1, head_sha: 'b'.repeat(40) }),
@@ -91,7 +116,7 @@ describe('matching runs to the merge', () => {
     const push = await check(['deploy.yml'], forge({ 'deploy.yml': [runs] }));
     assert.equal(push.report.workflows[0].state, 'not-created');
     const chained = await check(['deploy.yml@workflow_run'], forge({ 'deploy.yml': [runs] }));
-    assert.deepEqual([chained.report.workflows[0].state, chained.report.workflows[0].runId], ['failed', 3]);
+    assert.deepEqual([chained.report.workflows[0].state, chained.report.workflows[0].runId], ['unlinked', 3]);
   });
 
   test('uses the newest run when a workflow ran more than once', async () => {
@@ -158,6 +183,7 @@ describe('errors', () => {
   });
 
   test('usage errors have their own exit status', async () => {
+    assert.equal(await main(['--sha', sha, 'ci.yml'], { stdout: { write() {} }, stderr: { write() {} } }), EXIT.USAGE, 'the branch is required');
     for (const args of [[], ['CI'], ['ci.yml', '--sha', 'abc123'], ['ci.yml', '--interval', 'soon'], ['ci.yml', '--unknown']]) {
       assert.equal((await check(args, forge({}))).exitCode, EXIT.USAGE, args.join(' '));
     }
@@ -168,7 +194,7 @@ describe('CLI with a fake gh', () => {
   const directories = [];
   afterEach(async () => { await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true }))); });
 
-  async function runCli(gh) {
+  async function runCli(gh, ...options) {
     const bin = await mkdtemp(path.join(os.tmpdir(), 'post-merge-watch-'));
     directories.push(bin);
     if (gh) {
@@ -176,7 +202,7 @@ describe('CLI with a fake gh', () => {
       await chmod(path.join(bin, 'gh'), 0o755);
     }
     return new Promise((resolve) => {
-      const child = spawn(process.execPath, [script, '--repo', 'o/r', '--sha', sha, 'ci.yml'], { cwd: os.tmpdir(), env: { PATH: bin, HOME: os.tmpdir() } });
+      const child = spawn(process.execPath, [script, '--repo', 'o/r', '--sha', sha, '--branch', 'main', ...options, 'ci.yml'], { cwd: os.tmpdir(), env: { PATH: bin, HOME: os.tmpdir() } });
       let stdout = '';
       child.stdout.on('data', (chunk) => { stdout += chunk; });
       child.on('close', (code) => resolve({ code, stdout }));
@@ -187,6 +213,13 @@ describe('CLI with a fake gh', () => {
     const { code, stdout } = await runCli(`echo '${JSON.stringify({ workflow_runs: [workflowRun({ status: 'queued', conclusion: null })] })}'`);
     assert.equal(code, EXIT.OK);
     assert.deepEqual([JSON.parse(stdout).sha, JSON.parse(stdout).verdict], [sha, 'wait']);
+  });
+
+  test('the timeout also stops a gh call that hangs', async () => {
+    const started = Date.now();
+    const { code, stdout } = await runCli('/bin/sleep 4', '--wait', '--timeout', '0.3');
+    assert.deepEqual([code, stdout], [EXIT.TIMEOUT, '']);
+    assert.ok(Date.now() - started < 2500, 'it must not wait for gh to return');
   });
 
   test('reports a missing or unauthenticated gh with its own exit status', async () => {

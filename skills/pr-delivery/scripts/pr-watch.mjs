@@ -194,14 +194,16 @@ export function buildReport(repo, nodes, now = new Date()) {
   return { repo, checkedAt: now.toISOString(), ...summarize(pullRequests), pullRequests };
 }
 
-export function runGh(args, { env = process.env } = {}) {
+export function runGh(args, { env = process.env, signal } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn('gh', args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('gh', args, { env, signal, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; });
     child.stderr.on('data', (chunk) => { stderr += chunk; });
     child.on('error', (error) => {
+      child.stdout?.destroy();
+      child.stderr?.destroy();
       if (error.code === 'ENOENT') {
         reject(new WatchError('gh is not installed or not on PATH; install the GitHub CLI and run `gh auth login`', EXIT.GH_MISSING));
       } else reject(error);
