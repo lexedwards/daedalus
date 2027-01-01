@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/lexedwards/daedalus/compare/v1.2.0...v1.3.0) (2027-01-01)
+
+
+### Features
+
+* **pr-delivery:** follow post-merge workflows through the gate ([#142](https://github.com/lexedwards/daedalus/issues/142)) ([dce198c](https://github.com/lexedwards/daedalus/commit/dce198c147249d9b45205da68b2250fbb5eed58c)), closes [#139](https://github.com/lexedwards/daedalus/issues/139)
+* **skills:** report material changes, not every completion ([#143](https://github.com/lexedwards/daedalus/issues/143)) ([c951dae](https://github.com/lexedwards/daedalus/commit/c951daeb4385314847a5ff2b417209b5a64c208d)), closes [#140](https://github.com/lexedwards/daedalus/issues/140)
+
+
+### Bug Fixes
+
+* **skills:** verify candidate identity before investigating ([#141](https://github.com/lexedwards/daedalus/issues/141)) ([77bcd52](https://github.com/lexedwards/daedalus/commit/77bcd52e8aa750d9ecba999337089f3c7a43739c)), closes [#138](https://github.com/lexedwards/daedalus/issues/138)
+
 ## [1.2.0](https://github.com/lexedwards/daedalus/compare/v1.1.0...v1.2.0) (2026-12-29)
 
 
