@@ -16,7 +16,7 @@ This governs when to send a message while work is still open and what it repeats
 - Do not repeat a readiness report or an approval request while its state is unchanged. An open request stays open without a reminder.
 - Match each result to the task and revision it describes. A duplicate changes nothing. A late result for an older revision does not replace newer evidence, but report a problem it shows that still applies.
 - During long work, give a short progress update when a stage ends or the expected finish moves. Say what is done, what is running, and what comes next.
-- If the host needs a reply to a routine completion, send one short line that names what is still running. Do not restate the results.
+- If the host needs a reply to a routine completion, send one short line that names what is still running. Do not restate the results, the verdict, a known blocker, or an open request.
 
 **The tests:**
 
