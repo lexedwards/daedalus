@@ -9,7 +9,7 @@ disable-model-invocation: true
 Support each conclusion with inspected evidence. Keep uncertainty explicit.
 
 - Ground a defect finding in a concrete reachable trigger, affected behavior, and meaningful impact.
-- Confirm that what you inspect is what the question names. A short name can match several unrelated packages, repositories, or products. When a wrong match would change the conclusion, identify the candidate by an authoritative reference, such as a package coordinate or source repository, before you test it. If the evidence at hand does not settle which one is meant, report the matches and draw no conclusion about the candidate.
+- Before you test or judge a named dependency, tool, or service, confirm that it is the one meant, even when you are given its path. Unrelated implementations can share a name. Compare its own metadata, such as its package coordinate, publisher, and source repository, with how the request and the project describe it. If they differ, or the description could fit another implementation, report that first and draw no conclusion about the intended one.
 - Check whether tests, types, contracts, or verification results disprove a suspicion.
 - Distinguish confirmed defects, missing evidence, hypotheses, and preferences.
 - Do not recommend a correction as necessary until the evidence establishes the defect.
