@@ -153,7 +153,7 @@ Report completion at the agreed delivery gate under the integration principle, c
 
 Review is done when the scope is answered, findings are evidence-backed, trade-offs or recommendations are clear, and residual uncertainty is explicit.
 
-In every mode, when you hand work back, read and apply [close-with-the-outcome](../principle-close-with-the-outcome/SKILL.md).
+In every mode, when delegated or background work finishes while the task is still open, read and apply [report-material-changes](../principle-report-material-changes/SKILL.md) before you message the user. When you hand work back, read and apply [close-with-the-outcome](../principle-close-with-the-outcome/SKILL.md).
 
 Use only the fields that apply:
 

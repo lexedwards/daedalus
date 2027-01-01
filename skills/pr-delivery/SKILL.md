@@ -62,7 +62,7 @@ Opening a PR does not end the work when the agreed delivery gate is later. Keep 
    - The next gate needs another actor, such as a human approval or merge authorization.
    - An idle bound agreed with the user expires.
 2. Wait with what the harness offers, such as scheduled or background checks or forge events, rather than repeated manual polling. If it offers none, report the exact state, what to watch, and the next expected event, then hand back.
-3. Triage new CI failures and review findings as they arrive, without waiting for a new prompt. Route in-scope defects to the owning workflow. Record out-of-scope findings as proposed follow-ups; do not expand the PR to fix them.
+3. Triage new CI failures and review findings as they arrive, without waiting for a new prompt. Read and apply [report-material-changes](../principle-report-material-changes/SKILL.md) to decide which of them to report before the gate. Route in-scope defects to the owning workflow. Record out-of-scope findings as proposed follow-ups; do not expand the PR to fix them.
 
 On GitHub, check state with the bundled watcher rather than ad-hoc forge queries. It needs Node and an authenticated `gh`, and its path is relative to this skill's directory. Run it with `--help` for options, output, and exit statuses.
 
