@@ -9,7 +9,7 @@ disable-model-invocation: true
 Support each conclusion with inspected evidence. Keep uncertainty explicit.
 
 - Ground a defect finding in a concrete reachable trigger, affected behavior, and meaningful impact.
-- Before you test or judge a named dependency, tool, or service, confirm that it is the one meant, even when you are given its path. Unrelated implementations can share a name. Compare its own metadata, such as its package coordinate, publisher, and source repository, with how the request and the project describe it. If they differ, or the description could fit another implementation, report that first and draw no conclusion about the intended one.
+- Before you test or judge a named dependency, tool, or service, confirm that it is the one meant, even when you are given its path. Unrelated implementations can share a name. Compare its own metadata, such as its package coordinate, publisher, and source repository, with how the request and the project describe it. If they differ, or the description could fit another implementation, stop the affected evaluation. Lead the report with the unresolved identity and the references that conflict. Give no compatibility or suitability recommendation, not even for the one you have, until the intended one is confirmed.
 - Check whether tests, types, contracts, or verification results disprove a suspicion.
 - Distinguish confirmed defects, missing evidence, hypotheses, and preferences.
 - Do not recommend a correction as necessary until the evidence establishes the defect.
