@@ -21,6 +21,6 @@ This governs when to send a message while work is still open and what it repeats
 **The tests:**
 
 - "What does the user know or need to do now that they did not before this result?" If nothing, hold it.
-- "Could a result that is still running change this recommendation?" If so, wait for it, unless the user must act now.
+- "Could a result that is still running change a recommendation I have not given yet?" If so, wait for it, unless the user must act now. Report a change to one you already gave at once.
 - "Have I already asked for this?" Do not ask again unless the state behind the request changed.
 - "Would the user be surprised to learn later that I already knew this?" Report it now.
