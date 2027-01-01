@@ -9,6 +9,7 @@ disable-model-invocation: true
 Support each conclusion with inspected evidence. Keep uncertainty explicit.
 
 - Ground a defect finding in a concrete reachable trigger, affected behavior, and meaningful impact.
+- Confirm that what you inspect is what the question names. A short name can match several unrelated packages, repositories, or products. When a wrong match would change the conclusion, identify the candidate by an authoritative reference, such as a package coordinate or source repository, before you test it. If the evidence at hand does not settle which one is meant, report the matches and draw no conclusion about the candidate.
 - Check whether tests, types, contracts, or verification results disprove a suspicion.
 - Distinguish confirmed defects, missing evidence, hypotheses, and preferences.
 - Do not recommend a correction as necessary until the evidence establishes the defect.
@@ -38,5 +39,6 @@ The consumer sets the output layout. This principle owns only what each finding 
 - "What reachable input or state makes this claim true?" Identify the trigger and trace its consequence before reporting a defect.
 - "What evidence would disprove my conclusion, and have I checked it?" Inspect the relevant contract, guarantee, or counterexample.
 - "Does this observation establish the claim, or could it reflect a different cause or a proxy?" Check the connection before drawing the conclusion.
+- "Did I test the implementation that was meant, or one that shares its name?" Name the reference and version you tested, and what ties them to the question. A reproducible result about the wrong implementation is not evidence.
 - "Am I reporting a failure, missing evidence, or a preference?" Label it accurately and do not promote uncertainty into a defect.
 - "Would I make this claim without the worker's summary?" Validate it against the actual target and report only what the evidence supports.
