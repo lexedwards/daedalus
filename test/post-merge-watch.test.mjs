@@ -185,6 +185,27 @@ describe('waiting', () => {
     }
   });
 
+  test('keeps a known failure, and withholds success, when the jobs cannot be read', async () => {
+    for (const problem of [hang, async () => ({ code: 1, stdout: '', stderr: 'connection reset' })]) {
+      for (const [conclusion, state, verdict] of [['failure', 'failed', 'act'], ['success', 'unknown', 'wait']]) {
+        const answers = forge({ 'ci.yml': [[workflowRun({ conclusion })]] });
+        const run = (args, { signal }) => (args.some((arg) => arg.includes('/jobs')) ? problem(signal) : answers(args));
+        const { exitCode, report } = await check(['ci.yml'], run, { requestTimeout: 0.05 });
+        const [item] = report.workflows;
+        assert.deepEqual([exitCode, item.state, item.verdict, item.runId, item.conclusion], [EXIT.OK, state, verdict, 1, conclusion]);
+        assert.ok(item.error);
+      }
+    }
+  });
+
+  test('keeps the last known state when the deadline cuts a check short', async () => {
+    let polls = 0;
+    const answers = forge({ 'ci.yml': [[running]] });
+    const run = (args, { signal }) => ((polls += 1) > 1 ? hang(signal) : answers(args));
+    const { exitCode, report } = await check(['--wait', '--interval', '0', '--timeout', '0.2', 'ci.yml'], run);
+    assert.deepEqual([exitCode, report.workflows[0].state, report.workflows[0].runId], [EXIT.TIMEOUT, 'pending', 1]);
+  });
+
   test('accepts a fractional timeout', async () => {
     assert.equal((await check(['--timeout', '1.001', 'ci.yml'], forge({ 'ci.yml': [[workflowRun()]] }))).exitCode, EXIT.OK);
   });
@@ -254,6 +275,13 @@ describe('CLI with a fake gh', () => {
     const { code, stdout } = await runCli(`echo '${JSON.stringify({ workflow_runs: [workflowRun({ status: 'queued', conclusion: null })] })}'`);
     assert.equal(code, EXIT.OK);
     assert.deepEqual([JSON.parse(stdout).sha, JSON.parse(stdout).verdict], [sha, 'wait']);
+  });
+
+  test('reports the last known state at a real deadline', async () => {
+    const body = JSON.stringify({ workflow_runs: [workflowRun({ status: 'queued', conclusion: null })] });
+    const { code, stdout } = await runCli(`echo '${body}'`, '--wait', '--interval', '0.2', '--timeout', '0.5');
+    const [item] = JSON.parse(stdout).workflows;
+    assert.deepEqual([code, item.state, item.runId], [EXIT.TIMEOUT, 'pending', 1]);
   });
 
   test('the timeout also stops a gh call that hangs', async () => {

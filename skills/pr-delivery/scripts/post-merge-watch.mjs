@@ -37,7 +37,7 @@ States and their verdicts:
                               or artifacts you expect.
   pending            wait     The run is queued or in progress.
   not-created        wait     No matching run yet, within the allowed time.
-  unknown            wait     The state could not be read; see error.
+  unknown            wait     The state, or the jobs of a successful run, could not be read; see error.
   awaiting-approval  blocked  The run waits for a person, such as a deployment approval.
   successful         done     The run succeeded. Check skippedJobs for a job you expected to run.
 The overall verdict is act, then wait, then blocked, then done.
@@ -52,7 +52,7 @@ Output:
   One JSON report on stdout: { repo, sha, branch, checkedAt, verdict, settled, workflows: [...] },
   plus { timedOut, polls } with --wait. settled is true when --wait would stop.
   Each finished workflow lists its failedJobs and skippedJobs. A workflow_run
-  workflow lists its runs instead; truncated is true when there are more than 100.
+  workflow lists its runs instead, without their jobs; truncated is true when there are more than 100.
   Each request is limited to 30 seconds.
   Errors go to stderr.
 
@@ -146,7 +146,13 @@ async function checkWorkflow({ workflow, event }, { repo, sha, branch, mayStillA
 
   const result = { state: stateOf(latest), ...describeRun(latest) };
   if (latest.status !== 'completed') return result;
-  const pages = await get(`repos/${repo}/actions/runs/${latest.id}/jobs?per_page=100`, `jobs of ${workflow}`, run, ['--paginate', '--slurp']);
+  let pages;
+  try {
+    pages = await get(`repos/${repo}/actions/runs/${latest.id}/jobs?per_page=100`, `jobs of ${workflow}`, run, ['--paginate', '--slurp']);
+  } catch (error) {
+    // The conclusion is known. Only success depends on the jobs, because a required one may have been skipped.
+    return { ...result, state: result.state === 'successful' ? 'unknown' : result.state, error: error.message };
+  }
   const jobs = pages.flatMap((jobPage) => jobPage.jobs);
   const named = (conclusions) => jobs.filter((job) => conclusions.includes(job.conclusion)).map((job) => job.name);
   return { ...result, failedJobs: named(['failure', 'timed_out']), skippedJobs: named(['skipped']) };
@@ -184,9 +190,13 @@ export async function watch(options, { run: request = runGh, sleep = defaultSlee
     throw deadline.aborted ? new WatchError('timed out before the repository was resolved', EXIT.TIMEOUT) : error;
   }
 
+  let last;
   for (let polls = 1; ; polls += 1) {
     const mayStillAppear = elapsed() < options.appearWithin;
-    const workflows = await checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline });
+    let workflows = await checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline });
+    if (deadline.aborted && last) {
+      workflows = workflows.map((item, index) => (item.state === 'unknown' ? last.workflows[index] : item));
+    }
     const verdicts = workflows.map((item) => item.verdict);
     const report = {
       repo,
@@ -204,6 +214,8 @@ export async function watch(options, { run: request = runGh, sleep = defaultSlee
 
     const untilAbsent = options.appearWithin > elapsed() ? options.appearWithin - elapsed() : Infinity;
     await sleep(Math.max(0, Math.min(options.interval, options.timeout - elapsed(), untilAbsent)));
+    if (expired()) return { report: { ...report, timedOut: true, polls }, exitCode: EXIT.TIMEOUT };
+    last = report;
   }
 }
 
