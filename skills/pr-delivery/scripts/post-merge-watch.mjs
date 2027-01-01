@@ -32,36 +32,41 @@ States and their verdicts:
   cancelled          act      The run was cancelled, for example by a newer one.
   skipped            act      The whole run was skipped.
   absent             act      No matching run was created in the allowed time.
-  unlinked           act      A workflow_run run finished, but GitHub does not say which run
-                              started it. Confirm from its log that it handled this revision.
+  unlinked           act      Runs started by workflow_run finished, but GitHub does not say what
+                              started each. Check every entry in runs against the upstream runs
+                              or artifacts you expect.
   pending            wait     The run is queued or in progress.
   not-created        wait     No matching run yet, within the allowed time.
+  unknown            wait     The state could not be read; see error.
   awaiting-approval  blocked  The run waits for a person, such as a deployment approval.
   successful         done     The run succeeded. Check skippedJobs for a job you expected to run.
 The overall verdict is act, then wait, then blocked, then done.
 
 Matching:
-  A run must have this SHA, branch, and event. The newest match counts, at its latest attempt.
+  A run must have this SHA, branch, and event. The newest match counts, at its latest attempt,
+  except for workflow_run, where every match is listed.
   A workflow_run run carries the default branch's latest commit, not the one that its upstream
   run used. It can belong to an older merge, and it does not match after a newer one.
 
 Output:
   One JSON report on stdout: { repo, sha, branch, checkedAt, verdict, settled, workflows: [...] },
   plus { timedOut, polls } with --wait. settled is true when --wait would stop.
-  Each finished workflow lists its failedJobs and skippedJobs.
+  Each finished workflow lists its failedJobs and skippedJobs. A workflow_run
+  workflow lists its runs instead; truncated is true when there are more than 100.
+  Each request is limited to 30 seconds.
   Errors go to stderr.
 
 Exit status:
   0  Report printed; with --wait, a stop condition was reached.
   1  The forge query failed, for example an unknown workflow or a network error.
   2  Invalid usage.
-  3  Timed out; the last report is printed if there is one.
+  3  Timed out; the last report is printed unless the repository was not resolved.
   4  gh is not installed or not on PATH.
   5  gh is not authenticated.`;
 
 const VERDICTS = {
   failed: 'act', cancelled: 'act', skipped: 'act', absent: 'act', unlinked: 'act',
-  pending: 'wait', 'not-created': 'wait',
+  pending: 'wait', 'not-created': 'wait', unknown: 'wait',
   'awaiting-approval': 'blocked',
   successful: 'done',
 };
@@ -102,13 +107,20 @@ export function parseArgs(argv) {
   return options;
 }
 
-function stateOf(run, event, mayStillAppear) {
-  if (!run) return mayStillAppear ? 'not-created' : 'absent';
+function stateOf(run) {
   if (run.status === 'waiting') return 'awaiting-approval';
   if (run.status !== 'completed') return 'pending';
-  if (event === 'workflow_run') return 'unlinked';
   return CONCLUSIONS[run.conclusion] ?? 'failed';
 }
+
+// Several upstream runs can each start one, and GitHub links none of them, so every match is a candidate.
+function stateOfChained(runs) {
+  const states = runs.map(stateOf);
+  if (states.some((state) => VERDICTS[state] === 'act')) return 'unlinked';
+  return ['awaiting-approval', 'pending'].find((state) => states.includes(state)) ?? 'unlinked';
+}
+
+const describeRun = (run) => ({ runId: run.id, attempt: run.run_attempt, url: run.html_url, status: run.status, conclusion: run.conclusion });
 
 async function get(endpoint, subject, run, flags = []) {
   const result = await run(['api', ...flags, endpoint]);
@@ -124,42 +136,59 @@ async function get(endpoint, subject, run, flags = []) {
 
 async function checkWorkflow({ workflow, event }, { repo, sha, branch, mayStillAppear, run }) {
   const query = new URLSearchParams({ head_sha: sha, branch, event, per_page: '100' });
-  const { workflow_runs: runs } = await get(`repos/${repo}/actions/workflows/${workflow}/runs?${query}`, `runs of ${workflow}`, run);
-  const latest = runs.toSorted((a, b) => b.run_number - a.run_number)[0];
-  const state = stateOf(latest, event, mayStillAppear);
-  const result = { workflow, event, state, verdict: VERDICTS[state] };
-  if (!latest) return result;
+  const page = await get(`repos/${repo}/actions/workflows/${workflow}/runs?${query}`, `runs of ${workflow}`, run);
+  const runs = page.workflow_runs.toSorted((a, b) => b.run_number - a.run_number);
+  const [latest] = runs;
+  if (!latest) return { state: mayStillAppear ? 'not-created' : 'absent' };
+  if (event === 'workflow_run') {
+    return { state: stateOfChained(runs), runs: runs.map(describeRun), truncated: page.total_count > runs.length };
+  }
 
-  Object.assign(result, { runId: latest.id, attempt: latest.run_attempt, url: latest.html_url, conclusion: latest.conclusion });
+  const result = { state: stateOf(latest), ...describeRun(latest) };
   if (latest.status !== 'completed') return result;
   const pages = await get(`repos/${repo}/actions/runs/${latest.id}/jobs?per_page=100`, `jobs of ${workflow}`, run, ['--paginate', '--slurp']);
-  const jobs = pages.flatMap((page) => page.jobs);
+  const jobs = pages.flatMap((jobPage) => jobPage.jobs);
   const named = (conclusions) => jobs.filter((job) => conclusions.includes(job.conclusion)).map((job) => job.name);
   return { ...result, failedJobs: named(['failure', 'timed_out']), skippedJobs: named(['skipped']) };
 }
 
-export async function watch(options, { run: request = runGh, sleep = defaultSleep, clock = () => Date.now() } = {}) {
-  const signal = AbortSignal.timeout(options.timeout * 1000);
-  const run = (args) => request(args, { signal });
-  let last;
-  try {
-    return await poll(options, { run, sleep, clock, onReport: (report) => { last = report; } });
-  } catch (error) {
-    if (!signal.aborted) throw error;
-    if (!last) throw new WatchError('timed out before the first report', EXIT.TIMEOUT);
-    return { report: { ...last, timedOut: true }, exitCode: EXIT.TIMEOUT };
-  }
+// One workflow that cannot be read must not hide a result that needs action.
+async function checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline }) {
+  const errors = [];
+  const workflows = await Promise.all(options.workflows.map(async (item) => {
+    const signal = AbortSignal.any([deadline, AbortSignal.timeout(milliseconds(requestTimeout))]);
+    const run = (args) => request(args, { signal });
+    let result;
+    try {
+      result = await checkWorkflow(item, { repo, sha: options.sha, branch: options.branch, mayStillAppear, run });
+    } catch (error) {
+      if (!signal.aborted) errors.push(error);
+      result = { state: 'unknown', error: signal.aborted ? 'the request did not finish in time' : error.message };
+    }
+    return { ...item, verdict: VERDICTS[result.state], ...result };
+  }));
+  if (errors.length && !workflows.some((item) => item.verdict === 'act')) throw errors[0];
+  return workflows;
 }
 
-async function poll(options, { run, sleep, clock, onReport }) {
-  const repo = options.repo ?? await resolveRepo(run);
+export async function watch(options, { run: request = runGh, sleep = defaultSleep, clock = () => Date.now(), requestTimeout = 30 } = {}) {
   const started = clock();
+  const elapsed = () => (clock() - started) / 1000;
+  const deadline = AbortSignal.timeout(milliseconds(options.timeout));
+  const expired = () => deadline.aborted || elapsed() >= options.timeout;
 
-  const check = async () => {
-    const mayStillAppear = (clock() - started) / 1000 < options.appearWithin;
-    const workflows = await Promise.all(options.workflows.map((item) => checkWorkflow(item, { repo, sha: options.sha, branch: options.branch, mayStillAppear, run })));
+  let repo = options.repo;
+  try {
+    repo ??= await resolveRepo((args) => request(args, { signal: deadline }));
+  } catch (error) {
+    throw deadline.aborted ? new WatchError('timed out before the repository was resolved', EXIT.TIMEOUT) : error;
+  }
+
+  for (let polls = 1; ; polls += 1) {
+    const mayStillAppear = elapsed() < options.appearWithin;
+    const workflows = await checkAll(options, { repo, mayStillAppear, request, requestTimeout, deadline });
     const verdicts = workflows.map((item) => item.verdict);
-    return {
+    const report = {
       repo,
       sha: options.sha,
       branch: options.branch,
@@ -168,20 +197,17 @@ async function poll(options, { run, sleep, clock, onReport }) {
       settled: verdicts.includes('act') || verdicts.includes('blocked') || !verdicts.includes('wait'),
       workflows,
     };
-  };
-  if (!options.wait) return { report: await check(), exitCode: EXIT.OK };
+    const timedOut = !report.settled && expired();
+    if (timedOut) return { report: { ...report, timedOut, polls }, exitCode: EXIT.TIMEOUT };
+    if (!options.wait) return { report, exitCode: EXIT.OK };
+    if (report.settled) return { report: { ...report, timedOut, polls }, exitCode: EXIT.OK };
 
-  for (let polls = 1; ; polls += 1) {
-    const report = { ...await check(), polls };
-    onReport(report);
-    if (report.settled) return { report: { ...report, timedOut: false }, exitCode: EXIT.OK };
-    const elapsed = (clock() - started) / 1000;
-    if (elapsed >= options.timeout) return { report: { ...report, timedOut: true }, exitCode: EXIT.TIMEOUT };
-    const untilAbsent = options.appearWithin > elapsed ? options.appearWithin - elapsed : Infinity;
-    await sleep(Math.min(options.interval, options.timeout - elapsed, untilAbsent));
+    const untilAbsent = options.appearWithin > elapsed() ? options.appearWithin - elapsed() : Infinity;
+    await sleep(Math.max(0, Math.min(options.interval, options.timeout - elapsed(), untilAbsent)));
   }
 }
 
+const milliseconds = (seconds) => Math.ceil(seconds * 1000);
 const defaultSleep = (seconds) => new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
 
 export async function main(argv, { stdout = process.stdout, stderr = process.stderr, ...dependencies } = {}) {

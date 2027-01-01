@@ -42,12 +42,14 @@ function forge(workflows, jobs = {}) {
   };
 }
 
-async function check(args, run) {
+const hang = (signal) => new Promise((_, reject) => { signal.addEventListener('abort', () => reject(signal.reason)); });
+
+async function check(args, run, dependencies) {
   let now = 0;
   const stdout = { text: '', write(chunk) { this.text += chunk; } };
   const stderr = { text: '', write(chunk) { this.text += chunk; } };
   const exitCode = await main(['--repo', 'o/r', '--sha', sha, '--branch', 'main', ...args], {
-    stdout, stderr, run, sleep: async (seconds) => { now += seconds * 1000; }, clock: () => now,
+    stdout, stderr, run, sleep: async (seconds) => { now += seconds * 1000; }, clock: () => now, ...dependencies,
   });
   return { exitCode, error: stderr.text, report: stdout.text ? JSON.parse(stdout.text) : undefined, seconds: now / 1000 };
 }
@@ -103,8 +105,18 @@ describe('matching runs to the merge', () => {
   test('never accepts a finished chained run as proof, because it may belong to another merge', async () => {
     for (const conclusion of ['success', 'failure']) {
       const { report } = await check(['deploy.yml@workflow_run'], forge({ 'deploy.yml': [[workflowRun({ event: 'workflow_run', conclusion })]] }));
-      assert.deepEqual([report.workflows[0].state, report.workflows[0].conclusion, report.verdict], ['unlinked', conclusion, 'act']);
+      assert.deepEqual([report.workflows[0].state, report.workflows[0].runs[0].conclusion, report.verdict], ['unlinked', conclusion, 'act']);
     }
+  });
+
+  test('lists every chained run, so that one success cannot hide a failure', async () => {
+    const chained = (fields) => workflowRun({ event: 'workflow_run', ...fields });
+    const runs = [chained({ id: 41, run_number: 41, conclusion: 'failure' }), chained({ id: 42, run_number: 42 })];
+    const { report } = await check(['publish.yml@workflow_run'], forge({ 'publish.yml': [runs] }));
+    assert.deepEqual(report.workflows[0].runs.map((run) => [run.runId, run.conclusion]), [[42, 'success'], [41, 'failure']]);
+
+    const waiting = await check(['publish.yml@workflow_run'], forge({ 'publish.yml': [[chained({ id: 1 }), chained({ id: 2, run_number: 2, status: 'queued', conclusion: null })]] }));
+    assert.equal(waiting.report.workflows[0].state, 'pending');
   });
 
   test('ignores runs of another revision or another trigger', async () => {
@@ -116,7 +128,7 @@ describe('matching runs to the merge', () => {
     const push = await check(['deploy.yml'], forge({ 'deploy.yml': [runs] }));
     assert.equal(push.report.workflows[0].state, 'not-created');
     const chained = await check(['deploy.yml@workflow_run'], forge({ 'deploy.yml': [runs] }));
-    assert.deepEqual([chained.report.workflows[0].state, chained.report.workflows[0].runId], ['unlinked', 3]);
+    assert.deepEqual([chained.report.workflows[0].state, chained.report.workflows[0].runs[0].runId], ['unlinked', 3]);
   });
 
   test('uses the newest run when a workflow ran more than once', async () => {
@@ -160,6 +172,35 @@ describe('waiting', () => {
       'ci.yml': [[running]], 'deploy.yml': [[workflowRun({ conclusion: 'failure' })]],
     }));
     assert.deepEqual([report.polls, report.workflows.map((item) => item.state)], [1, ['pending', 'failed']]);
+  });
+
+  test('reports a known failure when another workflow cannot be read', async () => {
+    for (const problem of [hang, async () => ({ code: 1, stdout: '', stderr: 'connection reset' })]) {
+      const answers = forge({ 'ci.yml': [[running]], 'release.yml': [[running], [workflowRun({ conclusion: 'failure' })]] });
+      let ciPolls = 0;
+      const run = (args, { signal }) => (args.some((arg) => arg.includes('/ci.yml/')) && (ciPolls += 1) > 1 ? problem(signal) : answers(args));
+      const { exitCode, report } = await check(['--wait', 'ci.yml', 'release.yml'], run, { requestTimeout: 0.05 });
+      assert.equal(exitCode, EXIT.OK);
+      assert.deepEqual([report.verdict, report.workflows.map((item) => item.state)], ['act', ['unknown', 'failed']]);
+    }
+  });
+
+  test('accepts a fractional timeout', async () => {
+    assert.equal((await check(['--timeout', '1.001', 'ci.yml'], forge({ 'ci.yml': [[workflowRun()]] }))).exitCode, EXIT.OK);
+  });
+
+  test('counts the time to find the repository against the timeout', async () => {
+    let now = 0;
+    const answers = forge({ 'ci.yml': [[running]] });
+    const run = async (args) => {
+      if (args[0] !== 'repo') return answers(args);
+      now += 80_000;
+      return { code: 0, stdout: 'o/r\n', stderr: '' };
+    };
+    const exitCode = await main(['--sha', sha, '--branch', 'main', '--wait', '--timeout', '100', 'ci.yml'], {
+      stdout: { write() {} }, stderr: { write() {} }, run, sleep: async (seconds) => { now += seconds * 1000; }, clock: () => now,
+    });
+    assert.deepEqual([exitCode, now], [EXIT.TIMEOUT, 100_000]);
   });
 
   test('waits for every workflow before it reports success', async () => {
@@ -218,7 +259,7 @@ describe('CLI with a fake gh', () => {
   test('the timeout also stops a gh call that hangs', async () => {
     const started = Date.now();
     const { code, stdout } = await runCli('/bin/sleep 4', '--wait', '--timeout', '0.3');
-    assert.deepEqual([code, stdout], [EXIT.TIMEOUT, '']);
+    assert.deepEqual([code, JSON.parse(stdout).workflows[0].state], [EXIT.TIMEOUT, 'unknown']);
     assert.ok(Date.now() - started < 2500, 'it must not wait for gh to return');
   });
 
